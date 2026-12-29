@@ -37,6 +37,31 @@
   <button id="audio" type="button">🔊 Tocca per attivare l'audio</button>
   <div id="keys">F schermo intero · M muto · S salta turno</div>
 
+  <!-- Se il browser non riesce ad avviare il gioco (succede con molte Smart TV) lo diciamo chiaramente invece di lasciare lo schermo vuoto. -->
+  <div id="nogo" hidden>
+    <div class="nogo-box">
+      <div class="nogo-ic">📺💀</div>
+      <h2>Questo browser non riesce ad avviare il tabellone</h2>
+      <p>Succede con i browser integrati di molte Smart TV: sono troppo vecchi per la grafica 3D.</p>
+      <p><b>Fai così:</b> apri questa pagina con <b>Chrome</b> su un computer e collega la TV con il <b>cavo HDMI</b>, oppure trasmetti la scheda di Chrome alla TV (menu ⋮ → «Trasmetti», o AirPlay dal Mac).</p>
+      <p class="nogo-why" id="nogo-why"></p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var box = document.getElementById('nogo'); var why = document.getElementById('nogo-why'); var first = '';
+      function show(reason) {
+        if (window.__gdmReady) return;
+        if (!first) first = reason;
+        why.textContent = 'Dettaglio: ' + first + ' · ' + navigator.userAgent;
+        box.hidden = false;
+      }
+      window.__gdmStarted = function () { window.__gdmReady = true; box.hidden = true; };
+      window.addEventListener('error', function (e) { show((e && e.message) || 'un file del gioco non si è caricato'); }, true);
+      window.addEventListener('unhandledrejection', function (e) { show(String((e && e.reason && e.reason.message) || (e && e.reason) || 'errore')); });
+      setTimeout(function () { show('il gioco non è partito entro 15 secondi'); }, 15000);
+    })();
+  </script>
   <script type="module" src="/tv.js"></script>
 </body>
 </html>

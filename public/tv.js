@@ -442,7 +442,7 @@ document.addEventListener('keydown', (e) => {
       if (m.t !== 'state') return;
       S = m; offset = m.now - Date.now();
       if (location.hash.slice(1) !== m.code) history.replaceState(null, '', `#${m.code}`);
-      queue = queue.then(render).catch((e) => console.error(e));
+      queue = queue.then(render).then(() => { if (window.__gdmStarted && !window.__gdmReady) window.__gdmStarted(); }).catch((e) => console.error(e));
     },
     (ok) => { $('offline').hidden = ok; },
     { role: 'tv', every: 700 },

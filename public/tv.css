@@ -196,3 +196,11 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; }
 @keyframes bfly { 0% { transform: translateY(46rem) rotateZ(35deg) rotateY(-540deg) scale(.3); opacity: 0; } 55% { transform: translateY(-1.5rem) rotateZ(-4deg) rotateY(0) scale(1.06); opacity: 1; } 70% { transform: rotateZ(3deg) scale(1); } 80% { transform: rotateZ(-3deg) scale(1.02); } 90% { transform: rotateZ(2deg) scale(1.03); } 100% { transform: rotateZ(0) scale(1.04); opacity: 1; } }
 @keyframes bfloat { from { translate: 0 -.4rem; } to { translate: 0 .5rem; } }
 @keyframes bshake { 20% { transform: translateX(-1.2rem) rotate(-2deg); } 40% { transform: translateX(1.2rem) rotate(2deg); } 60% { transform: translateX(-.7rem); } 80% { transform: translateX(.7rem); } }
+/* Avviso quando il browser non ce la fa (proprietà semplici: deve funzionare anche sui browser vecchi) */
+#nogo { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; background: #0b1020; color: #fff; display: flex; align-items: center; justify-content: center; padding: 4vw; font-family: sans-serif; }
+#nogo[hidden] { display: none; }
+.nogo-box { max-width: 1100px; text-align: center; font-size: 28px; line-height: 1.35; }
+.nogo-box h2 { font-size: 46px; color: #ffc857; margin: 12px 0 18px; font-family: sans-serif; font-weight: bold; }
+.nogo-box p { margin: 0 0 16px; }
+.nogo-ic { font-size: 90px; }
+.nogo-why { font-size: 15px; opacity: .6; word-break: break-all; }
