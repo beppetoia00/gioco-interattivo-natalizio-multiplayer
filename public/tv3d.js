@@ -154,8 +154,15 @@ export class Board3D {
       g.fillStyle = th.speck; for (let i = 0; i < 60; i++) { g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 3, 0, 7); g.fill(); }
     });
     floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(Wb / 3.2, Db / 3.2);
-    if (custom) loadImg(custom).then((img) => { if (img && this.level === level) { floorTex.image = img; floorTex.repeat.set(Wb / 8, Db / 8); floorTex.needsUpdate = true; } });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(Wb, 1.4, Db), [std(th.side), std(th.side), std(0xffffff, { map: floorTex, roughness: 0.9 }), std(th.side), std(th.side), std(th.side)]);
+    const topMat = std(0xffffff, { map: floorTex, roughness: 0.9 });
+    if (custom) loadImg(custom).then((img) => {
+      if (!img || this.level !== level) return;
+      // texture nuova: quella di prova ha un'altra dimensione e non si può riusare
+      const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Wb / 8, Db / 8); t.needsUpdate = true;
+      topMat.map = t; topMat.needsUpdate = true; floorTex.dispose();
+    });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(Wb, 1.4, Db), [std(th.side), std(th.side), topMat, std(th.side), std(th.side), std(th.side)]);
     base.position.y = -0.7; base.receiveShadow = true;
     this.world.add(base);
     const rimMat = std(th.rim, { metalness: 0.6, roughness: 0.3 });
@@ -183,11 +190,20 @@ export class Board3D {
     const pos = {};
     level.rooms.forEach((r, i) => { pos[r.id] = roomXZ(level, r); this.buildRoom(r, i, pos[r.id], th, std); });
 
-    // corridoi: caselle tra una porta e l'altra, botole per i passaggi segreti
+    // corridoi: una casella per ogni passo tra una porta e l'altra, botole per i passaggi segreti
     this.edges = {}; this.secret = {};
-    const tileG = new THREE.BoxGeometry(1.0, 0.1, 1.0);
-    const tileMat = std(th.path, { roughness: 0.5, emissive: th.path, emissiveIntensity: 0.18 });
-    const matG = new THREE.BoxGeometry(1.5, 0.06, 0.7);
+    const TILE = 1.2;
+    const pathCss = `#${th.path.toString(16).padStart(6, '0')}`;
+    const tileTex = canvasTex(128, 128, (g) => {
+      g.fillStyle = '#2a1a10'; g.fillRect(0, 0, 128, 128);
+      roundRect(g, 5, 5, 118, 118, 16); g.fillStyle = pathCss; g.fill();
+      roundRect(g, 15, 15, 98, 98, 10); g.fillStyle = '#fff3d2'; g.fill();
+      g.save(); g.translate(64, 64); g.rotate(Math.PI / 4); g.globalAlpha = 0.55; g.fillStyle = pathCss; g.fillRect(-15, -15, 30, 30); g.restore();
+    });
+    const tileG = new THREE.BoxGeometry(TILE, 0.14, TILE);
+    const tileMat = std(0xffffff, { map: tileTex, roughness: 0.5, emissive: 0xfff3d2, emissiveIntensity: 0.12 });
+    const matG = new THREE.BoxGeometry(1.5, 0.06, 0.5);
+    const hubXZ = level.hub ? roomXZ(level, level.hub) : null;
     const secretCols = [0xff4fd8, 0x35e0ff, 0xb6ff3b];
     let sIdx = 0;
     for (const [a, b, cost, kind] of level.edges) {
@@ -210,20 +226,40 @@ export class Board3D {
       const s = new THREE.Vector3(A.x, 0, A.z).addScaledVector(dir, t); const e = new THREE.Vector3(B.x, 0, B.z).addScaledVector(dir, -t);
       void len;
       const doorMat = std(0x7a1f2b, { roughness: 0.6 });
+      const openMat = std(0x1c0f08, { roughness: 0.9 });
+      const alongX = Math.abs(dir.x) > 0.5;
       [s, e].forEach((p, k) => {
-        const mat = new THREE.Mesh(matG, doorMat); mat.position.set(p.x + dir.x * (k ? -0.45 : 0.45), 0.04, p.z + dir.z * (k ? -0.45 : 0.45));
-        mat.rotation.y = Math.abs(dir.x) > 0.5 ? Math.PI / 2 : 0; this.world.add(mat);
+        const out = k ? -1 : 1; // verso il corridoio
+        const mat = new THREE.Mesh(matG, doorMat); mat.position.set(p.x + dir.x * out * 0.32, 0.04, p.z + dir.z * out * 0.32);
+        mat.rotation.y = alongX ? Math.PI / 2 : 0; this.world.add(mat);
+        // la porta: un varco scuro nel muro (dietro alto, ai lati medio, davanti basso)
+        const wz = dir.z * out; const wallH = alongX ? 1.15 : (wz < 0 ? 1.9 : 0.4);
+        const dh = Math.min(wallH, 1.3) - 0.02;
+        const door = new THREE.Mesh(new THREE.BoxGeometry(alongX ? 0.36 : 1.3, dh, alongX ? 1.3 : 0.36), openMat);
+        door.position.set(p.x, dh / 2, p.z); this.world.add(door);
       });
-      const tiles = [];
-      for (let i = 1; i < cost; i++) {
-        const p = s.clone().lerp(e, i / cost);
-        const tl = new THREE.Mesh(tileG, tileMat); tl.position.set(p.x, 0.05, p.z); tl.receiveShadow = true; this.world.add(tl); tiles.push(p);
+      // tante caselle quanti sono i passi: chi attraversa l'ultima è alla porta
+      const L = s.distanceTo(e); const tiles = [];
+      const mid = s.clone().lerp(e, 0.5);
+      const viaHub = hubXZ && Math.hypot(mid.x - hubXZ.x, mid.z - hubXZ.z) < 0.6;
+      for (let i = 1; i <= cost; i++) {
+        let d = 0.3 + (L - 0.6) * (i - 0.5) / cost;
+        if (viaHub && cost >= 2) d = i === 1 ? GAP / 2 : i === cost ? L - GAP / 2 : GAP / 2 + (L - GAP) * (i - 1) / (cost - 1);
+        const p = s.clone().addScaledVector(dir, d);
+        tiles.push(p);
+        if (viaHub && Math.hypot(p.x - hubXZ.x, p.z - hubXZ.z) < 2.7) continue; // la fontana fa da casella centrale
+        const tl = new THREE.Mesh(tileG, tileMat); tl.position.set(p.x, 0.07, p.z); tl.receiveShadow = true; tl.castShadow = true; this.world.add(tl);
       }
       this.edges[`${a}|${b}`] = tiles; this.edges[`${b}|${a}`] = tiles.slice().reverse();
     }
 
     // il centro della villa: fontana di spumante
-    if (level.hub) { const h = roomXZ(level, level.hub); this.world.add(this.mkFountain(h.x, h.z, th, std)); }
+    if (level.hub) {
+      const h = roomXZ(level, level.hub);
+      const plaza = new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.05, 0.1, 48), std(0xfff3d2, { roughness: 0.6 })); plaza.position.set(h.x, 0.05, h.z); plaza.receiveShadow = true;
+      const plazaRim = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.25, 0.06, 48), std(th.path, { roughness: 0.5 })); plazaRim.position.set(h.x, 0.03, h.z);
+      this.world.add(plazaRim, plaza, this.mkFountain(h.x, h.z, th, std));
+    }
 
     // decorazioni: bordi e incroci dei corridoi
     const rnd = (() => { let sd = level.id.length * 977 + 13; return () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; })();
@@ -293,7 +329,8 @@ export class Board3D {
     halo.rotation.x = -Math.PI / 2; halo.position.y = 0.1; g.add(halo);
 
     const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.signTex(room), transparent: true, depthWrite: false, fog: false }));
-    sign.scale.set(3.7, 1.16, 1); sign.position.set(0, 2.75, -D / 2); sign.renderOrder = 5;
+    // insegna ancorata all'angolo sinistro: il centro resta libero per porte e caselle
+    sign.center.set(0, 0.5); sign.scale.set(3.7, 1.16, 1); sign.position.set(-W / 2 - 0.35, 2.75, -D / 2); sign.renderOrder = 5;
     g.add(sign);
     this.world.add(g);
     this.rooms[room.id] = { room, g, ringMat, halo, sign, pos: new THREE.Vector3(xz.x, 0.08, xz.z), hl: false };

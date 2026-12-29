@@ -81,7 +81,7 @@ export const EVENTS = {
 // ------------------------------------------------------------
 //  I TRE LIVELLI
 //  rooms: col/row = posizione della stanza nella pianta (grid = [colonne, righe])
-//  edges: [stanzaA, stanzaB, passi]  — le porte e le caselle si disegnano da sole
+//  edges: [stanzaA, stanzaB, passi]  — le porte e le caselle si disegnano da sole (una casella per passo)
 // ------------------------------------------------------------
 export const LEVELS = [
   {
