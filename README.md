@@ -15,12 +15,12 @@ In ogni caso c'è una soluzione segreta di tre carte: **chi** è stato, **con co
 Tutte le altre carte sono distribuite ai giocatori (quelle avanzate sono scoperte sulla TV): se hai una carta in mano, non fa parte della soluzione.
 
 Al tuo turno, dal telefono:
-1. **Lanci il dado** e scegli in quale stanza andare (le caselle nei corridoi sono i passi).
+1. **Lanci due dadi** e avanzi nei corridoi, una casella per punto: nelle stanze si entra dalle porte, e se i passi non bastano ti fermi in corridoio e riparti al turno dopo.
 2. Fai un'**ipotesi** sulla stanza in cui sei: un sospettato e un oggetto.
 3. Gli altri devono **smentirti** mostrandoti in segreto una carta dell'ipotesi, se ce l'hanno.
 4. Quando pensi di sapere tutto, lanci l'**accusa finale**. Se è giusta vinci, se è sbagliata scatta la penalità.
 
-Se esce **6** peschi una **Carta Brindisi** (volo in slitta, spiata sotto il vischio, indizio per tutti, doppia ipotesi, scambio di carte).
+Nei corridoi ci sono le **Caselle Brindisi** 🥂: chi ci si ferma gira una **Carta Brindisi** a sorpresa. Può andare bene (indizio per tutti, soffiata privata, volo in slitta, spiata sotto il vischio, secondo lancio di dadi) o malissimo (scivolone fino al punto di partenza, trenino che ti trascina in una stanza a caso, turno saltato, una tua carta mostrata a tutti, scambio di carte).
 L'orologio parte dalle 23:00: a **mezzanotte** tutti fanno un'ultima accusa segreta e vince chi indovina.
 
 ## I tre livelli

@@ -85,10 +85,35 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; }
 .big-msg { font-family: var(--display); font-size: 3.4rem; color: #ff6b6b; text-shadow: 0 .2rem 0 #5c0f17, 0 .4rem 1.4rem #000; animation: shake .6s both; }
 .big-msg.ok { color: #6ef0a5; text-shadow: 0 .2rem 0 #0c5a31, 0 .4rem 1.4rem #000; animation: pop .5s both; }
 
-.event-card { width: 24rem; padding: 1.8rem 1.6rem; border-radius: 1.6rem; background: linear-gradient(165deg, #fff7df, #ffd98a); color: var(--ink); border: .4rem solid #fff; box-shadow: 0 0 4rem rgba(255, 200, 87, .7), 0 1rem 3rem rgba(0, 0, 0, .6); transform: rotate(-3deg); animation: eventIn .8s cubic-bezier(.2, 1.3, .4, 1) both; }
-.event-card .ic { font-size: 7rem; line-height: 1.1; } .event-card .ic img { width: 9rem; height: 9rem; object-fit: contain; }
-.event-card h2 { font-size: 2.3rem; color: #b3261e; }
-.event-card p { font-size: 1.35rem; font-weight: 700; margin: .5rem 0 0; }
+/* Carta Brindisi: arriva coperta, gira e si rivela */
+.bscene { position: relative; width: 23rem; height: 34.5rem; perspective: 90rem; }
+.bfly { position: absolute; inset: 0; transform-style: preserve-3d; animation: bfly 1.9s cubic-bezier(.2, 1.05, .3, 1) both; }
+.bcard { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.3, 1.45, .5, 1); }
+.bcard.open { transform: rotateY(180deg); }
+.bface { position: absolute; inset: 0; border-radius: 1.7rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border: .4rem solid #fff; box-shadow: 0 0 3.5rem rgba(255, 200, 87, .65), 0 1rem 3rem rgba(0, 0, 0, .6); }
+.bback { background: repeating-linear-gradient(45deg, #b3261e 0 1.3rem, #96190f 1.3rem 2.6rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; color: #ffd98a; }
+.bback.art { background-size: cover; background-position: center; }
+.bback::after { content: ''; position: absolute; inset: .7rem; border: .2rem solid rgba(255, 217, 138, .8); border-radius: 1.1rem; }
+.bback.art::after { display: none; }
+.bback-ic { font-size: 8rem; line-height: 1; filter: drop-shadow(0 .4rem .6rem rgba(0, 0, 0, .5)); }
+.bback-t { font-family: var(--display); font-size: 2.7rem; line-height: 1; text-align: center; text-shadow: 0 .2rem 0 #5c0f17; }
+.bback-q { font-family: var(--display); font-size: 5rem; line-height: 1; animation: pulse .7s infinite; }
+.bfront { transform: rotateY(180deg); background: linear-gradient(165deg, #fff7df, #ffd98a); color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1.1rem 1.3rem 1.2rem; }
+.bkind { font-family: var(--display); font-size: 1.25rem; letter-spacing: .08em; color: #fff; padding: .15rem 1.1rem; border-radius: 99rem; background: #2fa866; }
+.bfront.bad .bkind { background: #c1121f; } .bfront.chaos .bkind { background: #7b3fc4; }
+.bfront.bad { background: linear-gradient(165deg, #fff0ec, #ffb3a6); } .bfront.chaos { background: linear-gradient(165deg, #f6efff, #d2b6ff); }
+.bart { width: 100%; height: 15.5rem; flex: none; display: grid; place-items: center; font-size: 10rem; line-height: 1; border-radius: 1.1rem; background: rgba(255, 255, 255, .6); overflow: hidden; }
+.bart img { width: 100%; height: 100%; object-fit: cover; }
+.bfront h2 { font-size: 2.15rem; line-height: 1; color: #b3261e; }
+.bfront.chaos h2 { color: #5b2a9c; }
+.bfront p { font-size: 1.18rem; font-weight: 700; line-height: 1.22; margin: 0; }
+.brays { position: absolute; left: 50%; top: 50%; width: 70rem; height: 70rem; margin: -35rem 0 0 -35rem; border-radius: 50%; opacity: 0; transition: opacity .6s; animation: spin 14s linear infinite; background: repeating-conic-gradient(rgba(255, 200, 87, .34) 0 9deg, rgba(255, 200, 87, 0) 9deg 18deg); -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 68%); mask-image: radial-gradient(circle, #000 15%, transparent 68%); }
+.brindisi.done .brays { opacity: 1; }
+.brindisi.bad .brays { background: repeating-conic-gradient(rgba(255, 70, 70, .36) 0 9deg, rgba(255, 70, 70, 0) 9deg 18deg); }
+.brindisi.chaos .brays { background: repeating-conic-gradient(rgba(180, 120, 255, .38) 0 9deg, rgba(180, 120, 255, 0) 9deg 18deg); }
+.brindisi.done .bfly { animation: bfly 1.9s cubic-bezier(.2, 1.05, .3, 1) both, bfloat 2.4s ease-in-out infinite alternate; }
+.brindisi.bad.done .bscene { animation: bshake .5s both; }
+.fx-emoji { font-size: 11rem; line-height: 1; animation: pop .6s cubic-bezier(.2, 1.5, .4, 1) both; filter: drop-shadow(0 .6rem 1.2rem rgba(0, 0, 0, .6)); }
 .event-tag { font-family: var(--display); font-size: 1.6rem; letter-spacing: .2em; color: #fff; background: #b3261e; padding: .2rem 1.4rem; border-radius: 99rem; }
 
 .stamp { font-family: var(--display); font-size: 6rem; color: #ff4d4d; border: .6rem solid #ff4d4d; padding: .2rem 2rem; border-radius: 1rem; transform: rotate(-9deg); animation: stamp .5s cubic-bezier(.3, 1.6, .5, 1) both; background: rgba(20, 2, 6, .6); }
@@ -167,3 +192,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; }
 @keyframes stamp { from { transform: rotate(-9deg) scale(3.5); opacity: 0; } to { transform: rotate(-9deg) scale(1); opacity: 1; } }
 @keyframes eventIn { from { transform: rotate(40deg) translateY(40rem) scale(.4); opacity: 0; } to { transform: rotate(-3deg); opacity: 1; } }
 @keyframes bounce { to { transform: translateY(-.8rem); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bfly { 0% { transform: translateY(46rem) rotateZ(35deg) rotateY(-540deg) scale(.3); opacity: 0; } 55% { transform: translateY(-1.5rem) rotateZ(-4deg) rotateY(0) scale(1.06); opacity: 1; } 70% { transform: rotateZ(3deg) scale(1); } 80% { transform: rotateZ(-3deg) scale(1.02); } 90% { transform: rotateZ(2deg) scale(1.03); } 100% { transform: rotateZ(0) scale(1.04); opacity: 1; } }
+@keyframes bfloat { from { translate: 0 -.4rem; } to { translate: 0 .5rem; } }
+@keyframes bshake { 20% { transform: translateX(-1.2rem) rotate(-2deg); } 40% { transform: translateX(1.2rem) rotate(2deg); } 60% { transform: translateX(-.7rem); } 80% { transform: translateX(.7rem); } }

@@ -1,5 +1,5 @@
 // Regia della TV: riceve lo stato dal server e lo trasforma in scene, sovrimpressioni e suoni.
-import { LEVELS, CHARACTERS, EVENTS, levelById, charById, cardInfo } from '/shared/content.js';
+import { LEVELS, CHARACTERS, EVENTS, levelById, charById, cardInfo, boardOf } from '/shared/content.js';
 import { connect, loadAssets, asset, h, avatar, card, cardBack, wait, esc, sentence } from '/shared/common.js';
 import * as sfx from '/shared/sfx.js';
 import { Board3D } from '/tv3d.js';
@@ -136,6 +136,31 @@ function revealOverlay(level, cardId, title, sub, tok) {
   return h('div', { class: 'ov dim' }, h('div', { class: 'ov-title' }, title), h('div', { class: 'cards' }, c), h('div', { class: 'ov-sub' }, sub));
 }
 
+const KIND = { good: 'COLPO DI CULO 🍀', bad: 'SFIGA DI MERDA 💀', chaos: 'ROULETTE RUSSA 🎲' };
+
+/** La Carta Brindisi: arriva coperta, gira su se stessa e si rivela. */
+function brindisiOverlay(ev, tok) {
+  const back = asset('ui/retro-brindisi'); const img = asset(`ui/evento-${ev.id}`);
+  const cardEl = h('div', { class: 'bcard' },
+    h('div', { class: `bface bback ${back ? 'art' : ''}`, style: back ? `background-image:url(${back})` : null },
+      back ? null : [h('div', { class: 'bback-ic' }, '🥂'), h('div', { class: 'bback-t' }, 'CARTA', h('br'), 'BRINDISI'), h('div', { class: 'bback-q' }, '?')]),
+    h('div', { class: `bface bfront ${ev.kind}` },
+      h('div', { class: 'bkind' }, KIND[ev.kind]),
+      h('div', { class: `bart ${img ? 'art' : ''}` }, img ? h('img', { src: img, alt: '' }) : ev.icon),
+      h('h2', {}, ev.name), h('p', {}, ev.text)));
+  const el = h('div', { class: `ov dim brindisi ${ev.kind}` }, h('div', { class: 'event-tag' }, 'CARTA BRINDISI'),
+    h('div', { class: 'bscene' }, h('div', { class: 'brays' }), h('div', { class: 'bfly' }, cardEl)));
+  sfx.play('event');
+  setTimeout(() => { if (alive(tok)) { cardEl.classList.add('open'); sfx.play('card'); } }, 1900);
+  setTimeout(() => { if (alive(tok)) { el.classList.add('done'); sfx.play(ev.kind === 'bad' ? 'fail' : 'clue'); } }, 2600);
+  return el;
+}
+
+/** Messaggio grande con emoji per gli effetti delle carte. */
+function fxOverlay(emoji, title, sub) {
+  return h('div', { class: 'ov dim' }, h('div', { class: 'fx-emoji' }, emoji), h('div', { class: 'ov-title' }, title), sub ? h('div', { class: 'ov-sub' }, sub) : null);
+}
+
 // ---------- INTRO ----------
 async function runIntro(g, level, tok) {
   const box = $('intro'); box.hidden = false;
@@ -212,75 +237,89 @@ function enterPhase(g, level) {
       runIntro(g, level, tok);
       break;
     case 'clue':
-      board.view('overview'); setBanner('Nuovo giro, nuovo indizio: tanto da soli non ci arrivate'); sfx.play('clue');
+      board.view('overview'); setBanner('Nuovo giro, nuovo indizio: tanto da soli non ci arrivate, teste di cazzo'); sfx.play('clue');
       show(revealOverlay(level, cur.clueCard, 'COLPO DI SCENA!', 'Questa carta non c\'entra con il caso: depennatela dal taccuino!', tok));
       break;
     case 'skipped':
       board.view('overview'); sfx.play('pass');
-      setBanner(`${name} salta il turno <small>così impara a sparare cazzate</small>`);
+      setBanner(`${name} salta il turno <small>così impara a sparare cazzate, il coglione</small>`);
       break;
     case 'roll':
       board.view('pawn', cur.pid); sfx.play('turn');
-      setBanner(`Tocca a ${name}! <small>Lancia quel cazzo di dado dal telefono 🎲</small>`);
+      setBanner(cur.again ? `Bis di Lenticchie! ${name} rilancia i dadi 🥄 <small>il culo non gli manca, il cervello sì</small>` : `Tocca a ${name}! <small>Lancia quei cazzo di dadi dal telefono, che qui si muore di vecchiaia 🎲🎲</small>`);
       break;
     case 'rolled':
       board.view('pawn', cur.pid); sfx.play('dice');
-      setBanner(`${name} lancia il dado…`);
-      board.rollDie(cur.roll).then(() => {
-        if (alive(tok)) setBanner(`${name} ha fatto <b>${cur.roll}</b>!${cur.roll === 6 ? ' <small>…e pesca una Carta Brindisi! 🥂</small>' : ''}`);
+      setBanner(`${name} lancia i dadi… <small>speriamo in una figura di merda</small>`);
+      board.rollDie(cur.dice).then(() => {
+        if (alive(tok)) setBanner(`${name} ha fatto <b>${cur.dice[0]} + ${cur.dice[1]} = ${cur.roll}</b>! <small>${cur.roll === 12 ? 'Doppio sei: più culo che anima.' : cur.roll <= 3 ? 'Che lancio di merda: la nonna col deambulatore va più lontano.' : `Fino a ${cur.roll} caselle: vedi di non sprecarle come sprechi la vita`}</small>`);
       });
       break;
     case 'event': {
-      const ev = EVENTS[cur.event]; const img = asset(`ui/evento-${ev.id}`);
-      board.view('overview'); sfx.play('event'); setBanner(`${name} pesca una Carta Brindisi!`);
-      show(h('div', { class: 'ov dim' }, h('div', { class: 'event-tag' }, 'CARTA BRINDISI'),
-        h('div', { class: 'event-card' }, h('div', { class: 'ic' }, img ? h('img', { src: img, alt: '' }) : ev.icon), h('h2', {}, ev.name), h('p', {}, ev.text))));
+      const ev = EVENTS[cur.event];
+      board.view('pawn', cur.pid); setBanner(`${name} pesta una Casella Brindisi… <small>vediamo se gli va di culo o se la prende in quel posto 🥂</small>`);
+      show(brindisiOverlay(ev, tok));
       break;
     }
     case 'event_target':
-      board.view('overview'); setBanner(`${name} sceglie chi spiare, da gran guardone… 👀`);
+      board.view('overview'); setBanner(`${name} sceglie chi spiare, da gran guardone di merda… 👀`);
       break;
     case 'event_result':
       board.view('overview');
-      if (cur.swap) {
+      if (cur.back) {
+        board.view('pawn', cur.pid); sfx.play('whoosh');
+        setBanner(`${name} scivola come un coglione <small>e torna da dove era partito. Femore intatto, purtroppo 🧊</small>`);
+        board.warpPawn(cur.pid, { room: me.room, cell: me.cell }, 'slide');
+      } else if (cur.warp) {
+        board.view('pawn', cur.pid); sfx.play('whoosh');
+        setBanner(`Il trenino trascina ${name} ${room ? room.loc : ''}! 🚂 <small>Con lo zio ubriaco attaccato ai fianchi</small>`);
+        board.warpPawn(cur.pid, { room: me.room }, 'fly');
+      } else if (cur.nap) {
+        sfx.play('pass'); setBanner(`${name} crolla sul divano <small>e salta il prossimo turno. Se smette di respirare, pazienza 😴</small>`);
+        show(fxOverlay('😴', 'ABBIOCCO DA CENONE', `${me.name} russa con la bava alla bocca: salta il prossimo turno. Non svegliatelo, si sta meglio senza.`));
+      } else if (cur.swap) {
         const a = byId[cur.swap.a]; const b = byId[cur.swap.b]; sfx.play('whoosh');
-        setBanner(`<b>${esc(a.name)}</b> e <b>${esc(b.name)}</b> si scambiano una carta!`);
+        setBanner(`<b>${esc(a.name)}</b> e <b>${esc(b.name)}</b> si scambiano una carta! <small>uno dei due lo prende in quel posto</small>`);
         show(h('div', { class: 'ov dim' }, h('div', { class: 'ov-title' }, 'SCAMBIO DEI REGALI!'),
           h('div', { class: 'ov-who' }, avatar(a.charId), cardBack(), h('span', {}, '⇄'), cardBack(), avatar(b.charId)),
           h('div', { class: 'ov-sub' }, 'Controllate le carte sul telefono: a qualcuno è andata di merda!')));
         stage.querySelectorAll('.card').forEach((c) => c.style.setProperty('--w', '7rem'));
       } else if (cur.peekFrom) {
-        const t = byId[cur.peekFrom]; sfx.play('card');
-        setBanner(`${name} sbircia una carta di <b>${esc(t.name)}</b>! 👀`);
-        show(h('div', { class: 'ov dim' }, h('div', { class: 'ov-title' }, 'SPIA SOTTO IL VISCHIO'),
-          h('div', { class: 'ov-who' }, avatar(me.charId), h('span', {}, '👀'), cardBack(), avatar(t.charId)),
-          h('div', { class: 'ov-sub' }, `${me.name} ha visto una carta di ${t.name}. Privacy, questa sconosciuta.`)));
+        const t = byId[cur.peekFrom]; sfx.play('card'); const tip = cur.event === 'soffiata';
+        setBanner(tip ? `Il portinaio spiffera a ${name} una carta di <b>${esc(t.name)}</b>! 🤫` : `${name} sbircia una carta di <b>${esc(t.name)}</b>! 👀`);
+        show(h('div', { class: 'ov dim' }, h('div', { class: 'ov-title' }, tip ? 'SOFFIATA DEL PORTINAIO' : 'SPIA SOTTO IL VISCHIO'),
+          h('div', { class: 'ov-who' }, avatar(me.charId), h('span', {}, tip ? '🤫' : '👀'), cardBack(), avatar(t.charId)),
+          h('div', { class: 'ov-sub' }, tip ? `${me.name} ora sa una carta di ${t.name}. Voi no, sfigati: continuate a brancolare nel buio.` : `${me.name} ha visto una carta di ${t.name}. Privacy un cazzo.`)));
         stage.querySelectorAll('.card').forEach((c) => c.style.setProperty('--w', '7rem'));
       } else if (cur.clueCard) {
-        sfx.play('clue'); setBanner('Un indizio per tutti, anche per chi non se lo merita!');
-        show(revealOverlay(level, cur.clueCard, 'REGALO RICICLATO!', 'Questa carta non c\'entra con il caso: depennatela dal taccuino!', tok));
+        const oops = cur.event === 'figuraccia';
+        sfx.play(oops ? 'fail' : 'clue'); setBanner(oops ? `A ${name} cadono le carte davanti a tutti! 🙈` : 'Un indizio per tutti, anche per chi non se lo merita. Cioè tutti, branco di somari!');
+        show(revealOverlay(level, cur.clueCard, oops ? 'FIGURACCIA AL BRINDISI!' : 'REGALO RICICLATO!', oops ? `Era una carta di ${me.name}: adesso la sanno pure i muri. Depennatela e ridetegli in faccia!` : 'Questa carta non c\'entra con il caso: depennatela dal taccuino!', tok));
       }
       break;
     case 'move':
-      board.view('overview'); board.highlight(cur.reach);
-      setBanner(cur.event === 'slitta' ? `${name} vola dove cazzo gli pare con la Slitta Turbo! 🛷` : `${name} ha fatto <b>${cur.roll}</b> <small>e sceglie dove andare… con calma, eh</small>`);
+      board.view('overview'); board.highlight(cur.reach, cur.spots);
+      setBanner(cur.fly ? `${name} vola dove cazzo gli pare con la Slitta Turbo! 🛷` : `${name} ha <b>${cur.roll}</b> passi <small>e sceglie dove andare… muoviti, che qui si invecchia</small>`);
       break;
-    case 'moving':
+    case 'moving': {
       board.view('pawn', cur.pid);
-      setBanner(`${name} va ${room.loc}…`);
+      const n = cur.path && cur.path.cells ? cur.path.cells.length : 0;
+      const onSpot = !room && me.cell && boardOf(level).spots.includes(`${me.cell[0]},${me.cell[1]}`);
+      setBanner(room ? `${name} va ${room.loc}… <small>muovi quel culo</small>` : onSpot ? `${name} punta dritto a una Casella Brindisi 🥂 <small>l'alcolizzato del gruppo non si smentisce</small>` : `${name} avanza di ${n} ${n === 1 ? 'casella' : 'caselle'} <small>e resta piantato in corridoio come un cretino</small>`);
       if (cur.flew) sfx.play('whoosh');
       board.movePawn(cur.pid, cur.path, cur.flew, () => sfx.play('step'));
       break;
+    }
     case 'suggest':
       board.view('room', me.room);
-      setBanner(cur.second ? `Bis di lenticchie! ${name} fa una seconda ipotesi… 🥄` : `${name} è ${room.loc} <small>e sta per infamare qualcuno… 🤔</small>`);
+      setBanner(`${name} è ${room.loc} <small>e sta per infamare qualcuno a cazzo di cane… 🤔</small>`);
       break;
     case 'suggesting':
       board.view('room', me.room); sfx.play('hyp'); setBanner('');
       show(hypOverlay(g, level, cur.hyp, { tok }));
       break;
     case 'disprove': {
-      board.view('overview'); setBanner(`Chi sputtana ${name}?`);
+      board.view('overview'); setBanner(`Chi sputtana ${name}? <small>fategli fare la figura di merda che si merita</small>`);
       const el = hypOverlay(g, level, cur.hyp, { compact: true, animate: false, tok });
       el.append(respChips(g, false)); show(el);
       break;
@@ -291,12 +330,12 @@ function enterPhase(g, level) {
       const n = (cur.shownFrom || []).length;
       el.append(respChips(g, true));
       if (!n) { el.append(h('div', { class: 'big-msg' }, 'NESSUNO PUÒ SMENTIRE, CAZZO! 😱')); sfx.play('nobody'); setBanner(`${name} ci ha preso… o sta bluffando come un infame?`); }
-      else { sfx.play('show'); setBanner(n > 1 ? `${n} carte mostrate in segreto a ${name}` : `Una carta mostrata in segreto a ${name}`); }
+      else { sfx.play('show'); setBanner(n > 1 ? `${n} carte mostrate in segreto a ${name} <small>ipotesi del cazzo, come previsto</small>` : `Una carta mostrata in segreto a ${name} <small>ipotesi del cazzo, come previsto</small>`); }
       show(el);
       break;
     }
     case 'wrap':
-      board.view('overview'); setBanner(`${name} riflette… <small>passa il turno o tira fuori le palle e accusa?</small>`);
+      board.view('overview'); setBanner(cur.hyp ? `${name} riflette… <small>passa il turno o tira fuori le palle e accusa?</small>` : `${name} è rimasto in corridoio come un pirla <small>niente ipotesi: passa il turno… o accusa alla cieca, tanto peggio di così</small>`);
       break;
     case 'accusing':
       board.view('wide'); sfx.play('accuse'); setBanner('');
@@ -307,7 +346,7 @@ function enterPhase(g, level) {
       const pen = level.penalty;
       show(h('div', { class: 'ov dim red' }, h('div', { class: 'stamp' }, 'COL CAZZO!'),
         h('div', { class: 'ov-who' }, avatar(me.charId), h('span', {}, me.name)),
-        h('div', { class: 'ov-sub' }, pen.out ? 'Accusa sbagliata: è fuori dall\'indagine, come un coglione! Continua però a smentire le ipotesi degli altri.' : `Penalità: salta ${pen.skip === 1 ? 'il prossimo turno' : `i prossimi ${pen.skip} turni`}. Il colpevole è ancora tra voi e se la ride…`)));
+        h('div', { class: 'ov-sub' }, pen.out ? 'Accusa sbagliata: è fuori dall\'indagine, come un coglione! Continua però a smentire le ipotesi degli altri.' : `Penalità: salta ${pen.skip === 1 ? 'il prossimo turno' : `i prossimi ${pen.skip} turni`}. Il colpevole è ancora tra voi e se la ride, alla faccia di questo coglione.`)));
       break;
     }
     case 'midnight':
@@ -327,7 +366,7 @@ function renderMidnight(g) {
     return h('div', { class: `chip ${done ? 'yes' : 'think'}`, style: done ? 'font-size:1.1rem;padding:.3rem .9rem .3rem .3rem' : null }, avatar(p.charId), done ? `${p.name} ✓` : `${p.name}…`);
   });
   show(h('div', { class: 'ov dim' }, h('div', { class: 'midnight-clock' }, '00:00'), h('div', { class: 'ov-title' }, 'È MEZZANOTTE!'),
-    h('div', { class: 'ov-sub' }, 'Ultima occasione, somari: ognuno fa la sua accusa segreta dal telefono.'), h('div', { class: 'resp' }, chips), h('div', { class: 'count', id: 'count' })));
+    h('div', { class: 'ov-sub' }, 'Ultima occasione, somari di merda: ognuno fa la sua accusa segreta dal telefono. Tirate a caso, tanto è quello che fate da un\'ora.'), h('div', { class: 'resp' }, chips), h('div', { class: 'count', id: 'count' })));
   stage.querySelector('.ov').style.animation = 'none';
 }
 
@@ -337,7 +376,7 @@ function updatePhase(g, level) {
     const old = stage.querySelector('.resp');
     if (old) old.replaceWith(respChips(g, false));
   } else if (g.phase === 'midnight') renderMidnight(g);
-  else if (g.phase === 'move') board.highlight(g.cur.reach);
+  else if (g.phase === 'move') board.highlight(g.cur.reach, g.cur.spots);
   void level;
 }
 
@@ -353,7 +392,8 @@ async function render() {
   }
   $('lobby').hidden = true; lobbyKey = '';
   const fresh = g.gid !== lastGid || g.phaseId !== lastPhaseId;
-  if (fresh && g.phase === 'moving' && board.pawns[g.cur.pid]) board.pawns[g.cur.pid].busy = true;
+  // la pedina che sta per essere animata non va spostata di colpo
+  if (fresh && (g.phase === 'moving' || (g.phase === 'event_result' && (g.cur.back || g.cur.warp))) && board.pawns[g.cur.pid]) board.pawns[g.cur.pid].busy = true;
   board.syncPawns(g.players);
   renderHud(g, level);
   if (fresh) { lastGid = g.gid; lastPhaseId = g.phaseId; enterPhase(g, level); } else updatePhase(g, level);

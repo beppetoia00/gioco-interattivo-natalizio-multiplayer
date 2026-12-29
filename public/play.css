@@ -112,3 +112,5 @@ input.code { text-align: center; letter-spacing: .4em; text-transform: uppercase
 .rules summary { font-family: var(--display); font-size: 18px; color: var(--gold); cursor: pointer; }
 .rules ol { margin: 10px 0 0; padding-left: 20px; font-size: 14.5px; line-height: 1.45; }
 .rules li { margin-bottom: 5px; }
+.pick.spot { border-color: rgba(255, 200, 87, .7); background: linear-gradient(90deg, rgba(255, 200, 87, .28), rgba(179, 38, 30, .25)); }
+.pick.far { opacity: .8; border-style: dashed; }

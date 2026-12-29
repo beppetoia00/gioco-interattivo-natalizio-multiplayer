@@ -57,14 +57,19 @@ while (Date.now() < deadline) {
   if (await tv.locator('#stage .ov.dim .quote').count()) { await sleep(3300); await snap('hyp', tv, '09-tv-ipotesi'); }
   if (await tv.locator('#stage .ov.compact .chip.yes').count()) await snap('dis', tv, '10-tv-smentita');
   if (await tv.locator('#stage .big-msg').count()) await snap('nobody', tv, '10b-tv-nessuno');
-  if (await tv.locator('#stage .event-card').count()) { await sleep(900); await snap('event', tv, '11-tv-evento'); }
+  if (await tv.locator('#stage .bcard:not(.open)').count()) await snap('eventback', tv, '11-tv-carta-coperta');
+  if (await tv.locator('#stage .brindisi.done').count()) { await sleep(700); await snap('event', tv, '11b-tv-carta-brindisi'); }
+  if (await tv.locator('#stage .fx-emoji').count()) await snap('fx', tv, '11c-tv-effetto');
   if (ovTitle && ovTitle.includes('COLPO')) { await sleep(1600); await snap('clue', tv, '12-tv-indizio'); }
   if (await tv.locator('#stage .stamp').count()) await snap('fail', tv, '13-tv-sbagliato');
   if (await tv.locator('.midnight-clock').count()) await snap('mid', tv, '14-tv-mezzanotte');
   for (const p of phones) { try {
     p.setDefaultTimeout(2500);
     if (await p.locator('.btn.huge').count()) { await snap('roll', tv, '07-tv-turno'); await snap('rollp', p, '07b-telefono-dado'); await p.locator('.btn.huge').click({ force: true }); await sleep(1900); await snap('dice', tv, '08-tv-dado'); turns++; break; }
-    if (await p.locator('.room-go .pick').count() && await p.locator('.lead', { hasText: /dove vai|vai dove vuoi/ }).count()) { await snap('movetv', tv, '08b-tv-mossa'); await snap('movep', p, '08c-telefono-mossa'); const n = await p.locator('.room-go .pick').count(); await p.locator('.room-go .pick').nth(Math.min(n - 1, 1 + Math.floor(Math.random() * (n - 1)))).click(); await sleep(900); await snap('moving', tv, '08d-tv-movimento'); break; }
+    if (await p.locator('.room-go .pick').count() && await p.locator('.lead', { hasText: /dove vai|vai dove vuoi/ }).count()) { await snap('movetv', tv, '08b-tv-mossa'); await snap('movep', p, '08c-telefono-mossa'); const sp = p.locator('.pick.spot'); const near = p.locator('.room-go .pick:not(.spot):not(.far)'); const all = p.locator('.room-go .pick'); const n = await all.count(); const ns = await sp.count(); const nn = await near.count();
+      // SPOT=1: si va apposta sulle Caselle Brindisi, per vedere le carte
+      if (ns && (process.env.SPOT || Math.random() < 0.3)) await sp.first().click(); else if (nn > 1 || (nn === 1 && !(await near.first().textContent()).includes('resta qui'))) await near.nth(nn - 1).click(); else await all.nth(Math.floor(Math.random() * n)).click();
+      await sleep(1100); await snap('moving', tv, '08d-tv-movimento'); break; }
     if (await p.locator('.lead', { hasText: 'Chi vuoi spiare' }).count()) { await p.locator('.room-go .pick').first().click(); break; }
     if (await p.locator('.btn', { hasText: /Scegli sospettato/ }).count()) {
       const sus = p.locator('.picks').nth(0).locator('.pick:not(.known)'); const obj = p.locator('.picks').nth(1).locator('.pick:not(.known)');

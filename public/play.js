@@ -1,5 +1,5 @@
 // Telecomando: quello che ogni giocatore vede e tocca sul proprio telefono.
-import { LEVELS, CHARACTERS, EVENTS, levelById, charById, cardInfo, shortestPaths } from '/shared/content.js';
+import { LEVELS, CHARACTERS, EVENTS, levelById, charById, cardInfo, reachFrom } from '/shared/content.js';
 import { connect, loadAssets, cardArt, h, avatar, card, sentence } from '/shared/common.js';
 import * as sfx from '/shared/sfx.js';
 
@@ -128,7 +128,8 @@ function lobbyScreen() {
       h('ol', {},
         h('li', {}, 'C\'è una soluzione segreta: CHI è stato, CON COSA e DOVE.'),
         h('li', {}, 'Le carte che hai in mano NON sono la soluzione: servono per smentire gli altri.'),
-        h('li', {}, 'Al tuo turno: lanci il dado, scegli una stanza e fai un\'ipotesi (sospettato + oggetto, in quella stanza).'),
+        h('li', {}, 'Al tuo turno lanci due dadi e avanzi nei corridoi, una casella per punto. Se entri in una stanza fai un\'ipotesi (sospettato + oggetto, in quella stanza); se i passi non bastano ti fermi in corridoio.'),
+        h('li', {}, 'Le Caselle Brindisi 🥂 fanno girare una carta a sorpresa: può regalarti un indizio o mandarti a fanculo dall\'altra parte della casa. Come la vita, ma più in fretta.'),
         h('li', {}, 'Chi ha una delle tre carte te la mostra in segreto: la depenni dal taccuino.'),
         h('li', {}, 'Quando sei sicuro lanci l\'accusa finale. A mezzanotte tutti fanno un\'ultima accusa segreta.'))),
     h('button', { class: 'btn ghost', onclick: () => { J.editing = true; J.charId = me.charId; J.name = me.name; draw(true); } }, 'Cambia nome o personaggio'));
@@ -175,35 +176,58 @@ function actionPanel(level, g) {
         me.host ? h('button', { class: 'btn ghost', onclick: () => act({ type: 'intro_done' }) }, 'Salta l\'introduzione') : null];
     case 'clue':
     case 'event_result':
-      if (g.phase === 'event_result' && me.peek) { const t = byId[me.peek.from]; return [h('div', { class: 'lead' }, `Hai sbirciato una carta di ${t.name}!`), h('div', { class: 'hand' }, card(level, me.peek.card)), h('p', { class: 'sub' }, level.autoNotes ? 'Già segnata sul taccuino ✓' : '✏️ Segnala tu sul taccuino!')]; }
+      if (g.phase === 'event_result' && cur.back) return watch('🧊', mine ? 'Sei scivolato come un coglione!' : `${who} è scivolato!`, mine ? 'Torni dritto da dove eri partito. Femore intatto, purtroppo per noi.' : 'Torna da dove era partito. Ridete pure.');
+      if (g.phase === 'event_result' && cur.warp) { const r = level.rooms.find((x) => x.id === cur.warp); return watch('🚂', mine ? `Il trenino ti trascina ${r.loc}!` : `Il trenino trascina ${who} ${r.loc}!`, mine ? 'Con lo zio ubriaco attaccato ai fianchi. Almeno lì un\'ipotesi la fai.' : null); }
+      if (g.phase === 'event_result' && cur.nap) return watch('😴', mine ? 'Abbiocco da cenone!' : `${who} crolla sul divano`, mine ? 'Salti il prossimo turno. Buonanotte, e se non ti svegli amen.' : 'Salta il prossimo turno: non svegliatelo');
+      if (g.phase === 'event_result' && me.peek) { const t = byId[me.peek.from]; return [h('div', { class: 'lead' }, cur.event === 'soffiata' ? `Soffiata: questa ce l'ha ${t.name}!` : `Hai sbirciato una carta di ${t.name}!`), h('div', { class: 'hand' }, card(level, me.peek.card)), h('p', { class: 'sub' }, level.autoNotes ? 'Già segnata sul taccuino ✓' : '✏️ Segnala tu sul taccuino!')]; }
       if (g.phase === 'event_result' && me.swap) { const t = byId[me.swap.with]; return [h('div', { class: 'lead' }, `Scambio dei regali con ${t.name}!`), h('p', { class: 'sub' }, 'Hai dato ➜ hai ricevuto'), h('div', { class: 'hand small' }, card(level, me.swap.gave), card(level, me.swap.got))]; }
-      if (cur.clueCard) return [h('div', { class: 'lead' }, 'Indizio per tutti!'), h('div', { class: 'hand' }, card(level, cur.clueCard)), h('p', { class: 'sub' }, 'Questa carta non c\'entra con il caso.')];
+      if (cur.clueCard) return [h('div', { class: 'lead' }, cur.event === 'figuraccia' ? (mine ? 'Figuraccia: questa ora la sanno tutti!' : `Figuraccia di ${who}!`) : 'Indizio per tutti!'), h('div', { class: 'hand' }, card(level, cur.clueCard)), h('p', { class: 'sub' }, 'Questa carta non c\'entra con il caso.')];
       return watch('👀', 'Colpo di scena!');
-    case 'skipped': return watch('⏭', mine ? 'Salti questo turno' : `${who} salta il turno`, 'Penalità per l\'accusa sbagliata');
+    case 'skipped': return watch('⏭', mine ? 'Salti questo turno' : `${who} salta il turno`, 'Così impari');
     case 'roll':
       if (!mine) return watch('🎲', `Tocca a ${who}`);
-      return [h('div', { class: 'lead' }, 'Tocca a te, sveglia!'), h('p', { class: 'sub' }, `Sei ${room.loc}`), h('button', { class: 'btn huge', onclick: () => { buzz(40); act({ type: 'roll' }); } }, '🎲 Lancia il dado')];
-    case 'rolled': return watch('🎲', mine ? `Hai fatto ${cur.roll}!` : `${who} ha fatto ${cur.roll}`, cur.roll === 6 ? '…e arriva una Carta Brindisi! 🥂' : null);
-    case 'event': { const ev = EVENTS[cur.event]; return [h('div', { class: 'big-emoji' }, ev.icon), h('div', { class: 'lead' }, ev.name), h('p', { class: 'sub' }, ev.text)]; }
+      return [h('div', { class: 'lead' }, cur.again ? 'Bis di Lenticchie: rilancia!' : 'Tocca a te, sveglia, coglione!'), h('p', { class: 'sub' }, room ? `Sei ${room.loc}` : 'Sei ancora in mezzo al corridoio, come un pacco dimenticato'), h('button', { class: 'btn huge', onclick: () => { buzz(40); act({ type: 'roll' }); } }, '🎲🎲 Lancia i dadi')];
+    case 'rolled': return watch('🎲', mine ? `${cur.dice[0]} + ${cur.dice[1]} = ${cur.roll}!` : `${who} ha fatto ${cur.roll}`, mine ? (cur.roll <= 3 ? 'Che lancio di merda.' : `Hai ${cur.roll} passi: non sprecarli`) : null);
+    case 'event': { const ev = EVENTS[cur.event]; const kind = { good: '🍀 Colpo di culo', bad: '💀 Sfiga di merda', chaos: '🎲 Roulette russa' }[ev.kind]; return [h('div', { class: 'muted', style: 'text-align:center;font-weight:900;letter-spacing:.1em' }, `CARTA BRINDISI · ${kind}`), h('div', { class: 'big-emoji' }, ev.icon), h('div', { class: 'lead' }, ev.name), h('p', { class: 'sub' }, ev.text)]; }
     case 'event_target':
       if (!mine) return watch('🌿', `${who} sceglie chi spiare…`);
       return [h('div', { class: 'lead' }, 'Chi vuoi spiare?'), h('p', { class: 'sub' }, 'Vedrai una sua carta a caso'),
         h('div', { class: 'picks room-go' }, cur.targets.map((pid) => h('button', { class: 'pick', onclick: () => act({ type: 'target', pid }) }, avatar(byId[pid].charId), h('span', { class: 'nm' }, byId[pid].name), h('small', {}, `🃏 ${byId[pid].cards}`))))];
     case 'move': {
       if (!mine) return watch('🧭', `${who} sceglie dove andare…`);
-      const paths = shortestPaths(level, meP.room);
-      const rooms = level.rooms.filter((r) => cur.reach.includes(r.id)).sort((a, b) => paths[a.id].cost - paths[b.id].cost);
-      const btn = (r, sub) => { const k = know(level, g, `r:${r.id}`); return h('button', { class: `pick ${k.out ? 'known' : ''}`, onclick: () => { buzz(30); act({ type: 'move', room: r.id }); } }, icon(level, `r:${r.id}`), h('span', { class: 'nm' }, r.name), h('small', {}, sub)); };
-      return [h('div', { class: 'lead' }, cur.event === 'slitta' ? 'Slitta Turbo: vai dove vuoi! 🛷' : `Hai fatto ${cur.roll}: dove vai?`),
-        h('p', { class: 'sub' }, 'Farai la tua ipotesi nel luogo in cui arrivi'),
-        h('div', { class: 'picks room-go' }, btn(room, 'resta qui'), rooms.map((r) => btn(r, cur.event === 'slitta' ? 'in volo' : `${paths[r.id].cost} ${paths[r.id].cost === 1 ? 'passo' : 'passi'}`)))];
+      const R = reachFrom(level, meP.room ? { room: meP.room } : { cell: meP.cell });
+      const go = (a) => () => { buzz(30); act({ type: 'move', ...a }); };
+      const btn = (r, sub, cls = '') => { const k = know(level, g, `r:${r.id}`); return h('button', { class: `pick ${k.out ? 'known' : ''} ${cls}`, onclick: go({ room: r.id }) }, icon(level, `r:${r.id}`), h('span', { class: 'nm' }, r.name), h('small', {}, sub)); };
+      const steps = (n) => `${n} ${n === 1 ? 'passo' : 'passi'}`;
+      const cost = (r) => R.rooms[r.id].cost;
+      if (cur.fly) {
+        return [h('div', { class: 'lead' }, 'Slitta Turbo: vai dove vuoi! 🛷'), h('p', { class: 'sub' }, 'Farai la tua ipotesi nella stanza in cui atterri'),
+          h('div', { class: 'picks room-go' }, level.rooms.filter((r) => cur.reach.includes(r.id)).map((r) => btn(r, 'in volo')))];
+      }
+      const near = level.rooms.filter((r) => cur.reach.includes(r.id)).sort((a, b) => cost(a) - cost(b));
+      const far = level.rooms.filter((r) => r.id !== meP.room && !cur.reach.includes(r.id)).sort((a, b) => cost(a) - cost(b));
+      const spots = cur.spots.map((k) => {
+        // per riconoscerla: la stanza più vicina a quella casella
+        const from = reachFrom(level, { cell: k.split(',').map(Number) }).rooms;
+        const by = level.rooms.slice().sort((a, b) => from[a.id].cost - from[b.id].cost)[0];
+        return { k, n: R.spots[k].cost, by };
+      }).sort((a, b) => a.n - b.n);
+      const here = level.rooms.find((r) => r.id === meP.room);
+      return [h('div', { class: 'lead' }, `Hai ${steps(cur.roll)}: dove vai?`),
+        h('p', { class: 'sub' }, near.length || here ? 'Entri in una stanza = ci fai la tua ipotesi' : 'Nessuna stanza a portata, sfigato: avvicinati o tenta la sorte'),
+        near.length || here ? h('div', { class: 'pick-h' }, 'Stanze a portata') : null,
+        h('div', { class: 'picks room-go' }, here ? btn(here, 'resta qui') : null, near.map((r) => btn(r, R.rooms[r.id].secret ? '🕳 passaggio segreto' : steps(cost(r))))),
+        spots.length ? h('div', { class: 'pick-h' }, 'Caselle Brindisi 🥂', h('small', {}, 'giri una carta: culo o disgrazia')) : null,
+        spots.length ? h('div', { class: 'picks room-go' }, spots.map((x) => h('button', { class: 'pick spot', onclick: go({ spot: x.k }) }, h('span', { class: 'e' }, '🥂'), h('span', { class: 'nm' }, `Vicino a: ${x.by.name}`), h('small', {}, steps(x.n))))) : null,
+        far.length ? h('div', { class: 'pick-h' }, 'Troppo lontane', h('small', {}, 'ti avvicini e resti lì come un pirla')) : null,
+        far.length ? h('div', { class: 'picks room-go' }, far.map((r) => btn(r, `mancano ${cost(r) - cur.roll}`, 'far'))) : null];
     }
-    case 'moving': return watch('👣', mine ? `Vai ${room.loc}…` : `${who} si sposta…`);
+    case 'moving': return watch('👣', mine ? (room ? `Vai ${room.loc}…` : 'Ti incammini nei corridoi…') : `${who} si sposta…`);
     case 'suggest': {
       if (!mine) return watch('🤔', `${who} prepara un'ipotesi…`, 'Tieniti pronto a smentire!');
       if (F.accuse) return accuseForm(level, g, false);
       const c = allCards(level, g); const ok = F.who && F.what;
-      return [h('div', { class: 'lead' }, cur.second ? 'Bis! Seconda ipotesi' : `Sei ${room.loc}`), h('p', { class: 'sub' }, 'Chi è stato, e con cosa?'),
+      return [h('div', { class: 'lead' }, `Sei ${room.loc}`), h('p', { class: 'sub' }, 'Chi è stato, e con cosa?'),
         h('div', { class: 'pick-h' }, 'Sospettato', h('small', {}, 'barrati = già esclusi')), h('div', { class: 'picks' }, c.s.map((id) => pick(level, g, id, 'who'))),
         h('div', { class: 'pick-h' }, 'Oggetto'), h('div', { class: 'picks' }, c.o.map((id) => pick(level, g, id, 'what'))),
         h('div', { class: 'sticky' }, h('button', { class: 'btn', disabled: ok ? null : '', onclick: () => { buzz(30); act({ type: 'suggest', who: F.who, what: F.what }); } }, ok ? `Ipotizza ${room.loc}` : 'Scegli sospettato e oggetto'),
@@ -222,7 +246,7 @@ function actionPanel(level, g) {
     case 'wrap': {
       if (mine) {
         if (g.phase === 'wrap' && F.accuse) return accuseForm(level, g, false);
-        const out = shownBlock(level, g);
+        const out = cur.hyp ? shownBlock(level, g) : [h('div', { class: 'big-emoji' }, '🚶'), h('div', { class: 'lead' }, 'Sei rimasto in corridoio come un pirla'), h('p', { class: 'sub' }, 'Niente ipotesi per questo turno, genio. Al prossimo riparti da qui.')];
         if (g.phase === 'wrap') out.push(h('div', { class: 'sticky' }, h('button', { class: 'btn', onclick: () => act({ type: 'end' }) }, 'Fine turno'), h('button', { class: 'btn ghost danger', style: 'margin-top:10px', onclick: () => { F = { who: null, what: null, where: null, accuse: true }; draw(); } }, '⚖️ Accusa finale')));
         return out;
       }

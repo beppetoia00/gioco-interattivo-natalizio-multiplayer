@@ -9,99 +9,107 @@
 export const CHARACTERS = [
   {
     id: 'pow3r', name: 'Pow3r', role: 'Il Pro Player', emoji: '🎮', color: '#ff5a1f',
-    tagline: '«Non è colpa mia, è il ping, porca di quella troia.»',
-    bio: 'Tratta la tombola come una finale mondiale e smadonna in tre lingue se esce il numero sbagliato. Cuffie al collo anche al cenone, urla "GG" al brindisi e non vede la luce del sole dal 2016. Riflessi da campione, vita sociale da cadavere: se schiatta in cameretta ve ne accorgete dal ping.',
-    confession: '«Sì, sono stato io, e l\'ho fatto meglio di come voi coglioni fate qualsiasi cosa. Clippatela e andate a fanculo. GG, scarsi di merda.»',
+    tagline: '«Non è colpa mia, è il ping, porca di quella troia. E voi siete scarsi di merda.»',
+    bio: 'Tratta la tombola come una finale mondiale e smadonna in tre lingue se esce il numero sbagliato. Cuffie al collo pure al cenone, urla "GG" al brindisi e non vede la luce del sole dal 2016: ha il colorito di una mozzarella scaduta e la vita sociale di un cadavere. Se schiatta in cameretta ve ne accorgete dal ping, e non fregherà un cazzo a nessuno.',
+    confession: '«Sì, sono stato io, e l\'ho fatto meglio di come voi coglioni fate qualsiasi cosa nella vostra vita di merda. Clippatela e andate a fare in culo. GG, scarsi del cazzo.»',
   },
   {
     id: 'lucy', name: 'Lucy L3in', role: 'La Streamer', emoji: '🎀', color: '#ff4fa3',
-    tagline: '«Benvenuti in live, stronzetti! Mollate il sub o levatevi dal cazzo.»',
-    bio: 'Saluta la chat anche dal cesso. Ha sostituito le candele con una ring light, ringrazia per il sub quando le passi il sale e al tuo funerale chiederebbe la password del Wi-Fi per fare la react alla bara. A telecamera spenta ha il carisma di un termosifone rotto.',
-    confession: '«Ok chat, sono stata io, cazzo. Ma avete visto che contenuto? Clip, sub e non rompetemi i coglioni, poveracci.»',
+    tagline: '«Benvenuti in live, stronzetti! Mollate il sub o levatevi dal cazzo, morti di fame.»',
+    bio: 'Saluta la chat pure dal cesso. Ha sostituito le candele con una ring light, ringrazia per il sub quando le passi il sale e al tuo funerale chiederebbe la password del Wi-Fi per fare la react alla bara. A telecamera spenta ha il carisma di un termosifone rotto e la simpatia di una cartella esattoriale: senza filtri non la riconosce manco sua madre, cazzo.',
+    confession: '«Ok chat, sono stata io, porca troia. Ma avete visto che contenuto? Clip, sub e non rompetemi i coglioni, poveracci di merda.»',
   },
   {
     id: 'beppe', name: 'Beppe', role: 'Il Re della Serata', emoji: '🕺', color: '#2ecc71',
-    tagline: '«Tranqui, siamo in lista. Forse. Che cazzo ne so, chiedi alla Medusa.»',
-    bio: 'Ricci scolpiti e polo smanicata anche a meno cinque, perché "la manica tatuata deve respirare, cazzo". Conosce per nome tutti i buttafuori d\'Italia ma non saprebbe scrivere "buttafuori" senza correttore. La Medusa sul braccio ha più neuroni di lui e, a differenza sua, almeno una volta ha lasciato qualcuno di sasso.',
-    confession: '«Raga, me l\'ha detto la Medusa sul braccio. Io eseguo e basta: è l\'unica testa pensante che ho addosso, porca troia.»',
+    tagline: '«Tranqui, siamo in lista. Forse. Che cazzo ne so, chiedi alla Medusa, coglione.»',
+    bio: 'Ricci scolpiti e polo smanicata anche a meno cinque, perché "la manica tatuata deve respirare, cazzo". Conosce per nome tutti i buttafuori d\'Italia ma non saprebbe scrivere "buttafuori" senza correttore, quel somaro. La Medusa sul braccio ha più neuroni di lui e, a differenza sua, almeno una volta ha lasciato qualcuno di sasso. Lui al massimo lascia il conto da pagare, lo stronzo.',
+    confession: '«Raga, me l\'ha detto la Medusa sul braccio. Io eseguo e basta: è l\'unica testa pensante che ho addosso, porca puttana. E adesso levatevi dai coglioni, che ho serata.»',
   },
   {
     id: 'enza', name: 'Enza', role: 'La Creator', emoji: '🤳', color: '#f5c518',
-    tagline: '«Ferma, rifacciamola che sembravo un cesso a pedali.»',
-    bio: 'Prima si fa la storia, poi si mangia, e intanto muoiono di freddo il cenone e la voglia di vivere di chi le sta intorno. Fa l\'unboxing di qualsiasi cosa, compresi i regali degli altri e, se serve all\'algoritmo, pure di un\'urna cineraria ancora tiepida. Quaranta take per un video che guardano in dodici, di cui otto parenti.',
-    confession: '«Mi serviva per un video, porca puttana. Link in bio per le scuse ufficiali, e mettete like, pezzenti.»',
+    tagline: '«Ferma, rifacciamola che sembravo un cesso a pedali. E tu levati dall\'inquadratura, cazzo.»',
+    bio: 'Prima si fa la storia, poi si mangia, e intanto muoiono di freddo il cenone e la voglia di vivere di chi le sta intorno. Fa l\'unboxing di qualsiasi cosa, compresi i regali degli altri e, se serve all\'algoritmo, pure di un\'urna cineraria ancora tiepida. Quaranta take del cazzo per un video di merda che guardano in dodici: otto parenti e quattro per sbaglio.',
+    confession: '«Mi serviva per un video, porca puttana. Link in bio per le scuse ufficiali, e mettete like, pezzenti di merda, che l\'engagement fa cagare.»',
   },
   {
     id: 'nonna', name: 'Nonna Assunta', role: 'La Regina del Cenone', emoji: '👵', color: '#9b59b6',
-    tagline: '«Hai mangiato? Mangia, che sembri un morto di fame. E pure brutto.»',
-    bio: 'Cucina per quaranta anche se siete in dieci, e chi avanza qualcosa esce dal testamento. Ha seppellito due mariti e nessuno ha mai chiesto cosa ci fosse nel ragù. Vi vuole bene a tutti uguale, cioè poco, e ha già deciso chi di voi non merita di arrivare alla Befana. Il servizio buono? "Lo userete al mio funerale, stronzi".',
-    confession: '«Sì, sono stata io. Ho novantun anni: che cazzo mi fate, l\'ergastolo? Tanto vi seppellisco tutti. Adesso sedetevi e mangiate, disgraziati.»',
+    tagline: '«Hai mangiato? Mangia, che sembri un morto di fame. E pure brutto come la merda.»',
+    bio: 'Cucina per quaranta anche se siete in dieci, e chi avanza qualcosa esce dal testamento a calci in culo. Ha seppellito due mariti e nessuno ha mai chiesto cosa cazzo ci fosse nel ragù. Vi vuole bene a tutti uguale, cioè un cazzo, e ha già deciso chi di voi non merita di arrivare alla Befana. Il servizio buono? "Lo userete al mio funerale, stronzi ingrati".',
+    confession: '«Sì, sono stata io. Ho novantun anni: che cazzo mi fate, l\'ergastolo? Tanto vi seppellisco tutti, uno per uno. Adesso sedetevi e mangiate, disgraziati pezzi di merda.»',
   },
   {
     id: 'franco', name: 'Zio Franco', role: 'Il Petardaro', emoji: '🧨', color: '#e74c3c',
-    tagline: '«Sono legali. Più o meno. Fatti i cazzi tuoi.»',
-    bio: 'Arriva col bagagliaio pieno di botti comprati "da un amico" che nel frattempo è latitante. Gli restano otto dita, un occhio e mezzo e zero punti sulla patente. Al pronto soccorso ha la tessera fedeltà, al bar un conto aperto dal 1998, e a ogni Capodanno la famiglia fa il toto-amputazione.',
-    confession: '«Volevo solo fare il botto, cazzo. L\'ultima volta ci ho rimesso un mignolo, stavolta la fedina penale. Tanto il dito medio per voi ce l\'ho ancora.»',
+    tagline: '«Sono legali. Più o meno. Fatti i cazzi tuoi, testa di minchia.»',
+    bio: 'Arriva col bagagliaio pieno di botti comprati "da un amico" che nel frattempo è latitante. Gli restano otto dita, un occhio e mezzo, zero punti sulla patente e ancora meno cervello. Al pronto soccorso ha la tessera fedeltà, al bar un conto aperto dal 1998, e a ogni Capodanno la famiglia fa il toto-amputazione sperando nel colpo grosso, cazzo.',
+    confession: '«Volevo solo fare il botto, porca troia. L\'ultima volta ci ho rimesso un mignolo, stavolta la fedina penale. Tanto il dito medio per voi stronzi ce l\'ho ancora.»',
   },
   {
     id: 'dj', name: 'DJ Panettone', role: 'Il Vocalist', emoji: '🎧', color: '#00c2ff',
-    tagline: '«Su le mani, branco di morti di sonno!»',
-    bio: 'Fa il conto alla rovescia alle 23:41 "per provare l\'impianto". Mette il trenino anche se nessuno l\'ha chiesto, soprattutto se nessuno l\'ha chiesto. Suonava ai matrimoni: sono finiti tutti in divorzio, uno direttamente in questura. Ha quarantasei anni, vive con la madre e si fa chiamare "maestro".',
-    confession: '«Mi serviva il drop perfetto, e il drop richiede sacrifici. Su le mani, teste di cazzo!»',
+    tagline: '«Su le mani, branco di morti di sonno del cazzo!»',
+    bio: 'Fa il conto alla rovescia alle 23:41 "per provare l\'impianto", il coglione. Mette il trenino anche se nessuno l\'ha chiesto, soprattutto se nessuno l\'ha chiesto. Suonava ai matrimoni: sono finiti tutti in divorzio, uno direttamente in questura. Ha quarantasei anni, vive con la madre, si fa chiamare "maestro" e l\'unica cosa che fa ballare è la sua pancia di merda.',
+    confession: '«Mi serviva il drop perfetto, e il drop richiede sacrifici, cazzo. Su le mani, teste di minchia!»',
   },
   {
     id: 'sharon', name: 'Cugina Sharon', role: 'Tornata da Londra', emoji: '💅', color: '#1abc9c',
-    tagline: '«A Londra è tutta un\'altra cosa. Qui fate cagare, poveri provinciali.»',
-    bio: 'Vive a Londra da sei mesi in una stanza senza finestre da 1.400 sterline, che divide con la muffa, e ha già dimenticato l\'italiano. Dice "amazing" ogni tre parole, pulisce i cessi di un pub ma su LinkedIn è "Hospitality Manager". Torna solo a Natale, per farsi pagare il volo e disprezzarvi dal vivo.',
-    confession: '«It was, tipo, un momento di debolezza. Sorry not sorry: this country is a merda and you are all sfigati.»',
+    tagline: '«A Londra è tutta un\'altra cosa. Qui fate cagare, poveri provinciali di merda.»',
+    bio: 'Vive a Londra da sei mesi in una stanza senza finestre da 1.400 sterline, che divide con la muffa e coi topi, e ha già dimenticato l\'italiano, la stronza. Dice "amazing" ogni tre parole, pulisce i cessi di un pub ma su LinkedIn è "Hospitality Manager". Torna solo a Natale, per farsi pagare il volo e disprezzarvi dal vivo con quella faccia da schiaffi.',
+    confession: '«It was, tipo, un momento di debolezza. Sorry not sorry: this country is a merda and you are all sfigati del cazzo.»',
   },
   {
     id: 'elfo', name: 'Elfo Gennarino', role: 'Il Sindacalista', emoji: '🧝', color: '#7ed321',
-    tagline: '«Sciopero! E andate tutti affanculo, Babbo compreso.»',
-    bio: 'Elfo di Babbo Natale in sciopero dal 2019. Rivendica tredicesima, quattordicesima e una pensione, visto che lavora in nero da trecento anni. Alto un metro, incazzato per tre, con un fegato che non arriva alla Befana. Ha un cartello per ogni occasione, compreso "Babbo Natale padrone di merda".',
-    confession: '«È stata un\'azione sindacale, cazzo. Il comunicato esce domani, la mia liquidazione mai. E Babbo Natale può baciarmi il culo.»',
+    tagline: '«Sciopero! E andate tutti affanculo, Babbo compreso, quel panzone di merda.»',
+    bio: 'Elfo di Babbo Natale in sciopero dal 2019. Rivendica tredicesima, quattordicesima e una pensione, visto che lavora in nero da trecento anni per quel panzone sfruttatore. Alto un metro, incazzato per tre, con un fegato che non arriva alla Befana. Ha un cartello per ogni occasione, compresi "Babbo Natale padrone di merda" e "La slitta ficcatevela nel culo".',
+    confession: '«È stata un\'azione sindacale, cazzo. Il comunicato esce domani, la mia liquidazione mai. E Babbo Natale può baciarmi il culo, quel bastardo.»',
   },
   {
     id: 'vicino', name: 'Rag. Fumagalli', role: 'Il Vicino di Casa', emoji: '🧐', color: '#5d7fa3',
-    tagline: '«Faccio presente che sono le 21:30, cafoni maleducati.»',
-    bio: 'Si lamenta del rumore dalle nove e mezza, però a mezzanotte è in prima fila al buffet a scroccare. Tiene un registro dei decibel e delle fette di cotechino altrui. Vive solo dal 2003: la moglie è "andata a comprare le sigarette" e il condominio brinda ancora per lei. Quando crepa se ne accorgeranno dalla puzza, e ci sarà la fila per non andare al funerale.',
-    confession: '«A norma di regolamento condominiale, articolo 7, ero nel mio pieno diritto. E adesso abbassate quella cazzo di musica, drogati.»',
+    tagline: '«Faccio presente che sono le 21:30, cafoni maleducati del cazzo.»',
+    bio: 'Si lamenta del rumore dalle nove e mezza, però a mezzanotte è in prima fila al buffet a scroccare come un parassita. Tiene un registro dei decibel e delle fette di cotechino altrui. Vive solo dal 2003: la moglie è "andata a comprare le sigarette" e il condominio brinda ancora per lei. Quando crepa se ne accorgeranno dalla puzza, e ci sarà la fila per pisciargli sulla tomba.',
+    confession: '«A norma di regolamento condominiale, articolo 7, ero nel mio pieno diritto. E adesso abbassate quella cazzo di musica, drogati di merda.»',
   },
 ];
 
-// Carte evento ("Carte Brindisi"): si pescano quando esce 6 sul dado.
+// Carte Brindisi: si girano quando ci si ferma su una Casella Brindisi nei corridoi.
+// kind: 'good' = colpo di fortuna, 'bad' = fuori strada, 'chaos' = può andare in tutti e due i modi.
 export const EVENTS = {
-  slitta:  { id: 'slitta',  name: 'Slitta Turbo',          icon: '🛷', text: 'Questo turno voli dove cazzo ti pare sul tabellone. Goditela: è l\'unica cosa che decolla nella tua vita.' },
-  regalo:  { id: 'regalo',  name: 'Regalo Riciclato',      icon: '🎁', text: 'Come il regalo di tua zia: fa cagare, ma serve. Un indizio svelato a tutti, anche ai più tonti!' },
-  vischio: { id: 'vischio', name: 'Spia sotto il Vischio', icon: '🌿', text: 'Tanto sotto il vischio non ti bacia nessuno: scegli un giocatore e sbirciagli una carta a caso.' },
-  bis:     { id: 'bis',     name: 'Bis di Lenticchie',     icon: '🥄', text: 'Dicono che portino soldi. A te, pezzente, portano due ipotesi invece di una.' },
-  scambio: { id: 'scambio', name: 'Scambio dei Regali',    icon: '🔀', text: 'Scambi una carta a caso con un altro giocatore. Sì, può andarti di merda, come tutto il resto.' },
+  slitta:     { id: 'slitta',     kind: 'good',  name: 'Slitta Turbo',            icon: '🛷', text: 'Voli subito nella stanza che cazzo ti pare e ci fai la tua ipotesi. Goditela: è l\'unica cosa che decolla nella tua vita di merda.' },
+  regalo:     { id: 'regalo',     kind: 'good',  name: 'Regalo Riciclato',        icon: '🎁', text: 'Come il regalo di tua zia: fa cagare, ma almeno serve. Un indizio svelato a tutti, pure a quel coglione che dopo un\'ora non ha ancora capito le regole.' },
+  soffiata:   { id: 'soffiata',   kind: 'good',  name: 'Soffiata del Portinaio',  icon: '🤫', text: 'Il portinaio sa tutto di tutti, comprese le corna che porti. Per una mancia canta: un indizio solo per te, stronzo fortunato. Guardalo sul telefono e muto.' },
+  vischio:    { id: 'vischio',    kind: 'good',  name: 'Spia sotto il Vischio',   icon: '🌿', text: 'Tanto sotto il vischio non ti bacia nessuno, nemmeno per pietà: scegli un giocatore e sbirciagli una carta a caso, guardone di merda.' },
+  bis:        { id: 'bis',        kind: 'good',  name: 'Bis di Lenticchie',       icon: '🥄', text: 'Dicono che portino soldi. A te, morto di fame, portano solo un altro lancio di dadi: rilancia e muovi di nuovo quel culo flaccido.' },
+  scambio:    { id: 'scambio',    kind: 'chaos', name: 'Scambio dei Regali',      icon: '🔀', text: 'Scambi una carta a caso con un altro giocatore. Può andarti di merda, come del resto tutta la tua vita del cazzo.' },
+  trenino:    { id: 'trenino',    kind: 'chaos', name: 'Trenino di Capodanno',    icon: '🚂', text: 'Parte il trenino del cazzo e lo zio ubriaco ti ha già agganciato i fianchi: finisci in una stanza a caso. Lì un\'ipotesi la fai, se sopravvivi alla vergogna.' },
+  ghiaccio:   { id: 'ghiaccio',   kind: 'bad',   name: 'Lastra di Ghiaccio',      icon: '🧊', text: 'Scivoli come la nonna sul vialetto, ma tu purtroppo il femore non te lo rompi, stronzo: torni dritto da dove sei partito. Tutta strada buttata nel cesso.' },
+  abbiocco:   { id: 'abbiocco',   kind: 'bad',   name: 'Abbiocco da Cenone',      icon: '😴', text: 'Terzo piatto di lasagne e crolli sul divano con la bava alla bocca, già pronto per l\'obitorio: salti il prossimo turno. Nessuno sentirà la tua mancanza.' },
+  figuraccia: { id: 'figuraccia', kind: 'bad',   name: 'Figuraccia al Brindisi',  icon: '🙈', text: 'Rovesci lo spumante addosso alla nonna e ti cadono le carte davanti a tutti: una carta della tua mano ora la vedono pure i muri. Complimenti, coglione.' },
 };
 
 // ------------------------------------------------------------
 //  I TRE LIVELLI
 //  rooms: col/row = posizione della stanza nella pianta (grid = [colonne, righe])
-//  edges: [stanzaA, stanzaB, passi]  — le porte e le caselle si disegnano da sole (una casella per passo)
+//  doors: le porte della stanza, lato (N/S/W/E) + posizione lungo il lato (N/S: 0-5, W/E: 0-3)
+//  brindisi: le Caselle Brindisi nei corridoi, come [colonna, riga] della griglia
+//  secrets: passaggi segreti tra due stanze (botole)
 // ------------------------------------------------------------
 export const LEVELS = [
   {
     id: 'facile', name: 'Il Panettone Scomparso', difficulty: 'Facile', stars: 1,
     setting: 'Baita Fiocco di Neve · Vigilia di Natale',
-    blurb: 'Una baita, un panettone da 7 chili e una famiglia che si sopporta una volta l\'anno. Perfetto per scaldarsi.',
+    blurb: 'Una baita, un panettone da 7 chili e una famiglia di stronzi che si sopporta una volta l\'anno. Perfetto per scaldarsi.',
     duration: '20–30 min',
     theme: 'baita',
     story: [
-      'Baita Fiocco di Neve, la sera della Vigilia. Fuori nevica, dentro ci si odia con educazione e si aspetta l\'eredità.',
-      'Il Panettone Gigante di Nonna Assunta — 7 chili, 72 ore di lievitazione — era l\'unico motivo per cui qualcuno andava ancora a trovare quella vecchia.',
-      'Alle 23:00 qualcuno urla: sul tavolo restano le briciole, un\'uvetta solitaria e una gran voglia di menarsi, come a ogni Natale.',
-      'Uno di voi stronzi l\'ha fatto sparire. Scoprite CHI, CON COSA l\'ha portato via e DOVE l\'ha nascosto… prima di mezzanotte, o la nonna vi cancella dal testamento e lascia tutto al gatto!',
+      'Baita Fiocco di Neve, la sera della Vigilia. Fuori nevica, dentro ci si odia con educazione e si aspetta solo che la vecchia tiri le cuoia per spartirsi l\'eredità.',
+      'Il Panettone Gigante di Nonna Assunta — 7 chili, 72 ore di lievitazione — era l\'unico cazzo di motivo per cui qualcuno andava ancora a trovare quella vecchia.',
+      'Alle 23:00 qualcuno urla: sul tavolo restano le briciole, un\'uvetta solitaria e una gran voglia di prendersi a sberle, come a ogni Natale di merda.',
+      'Uno di voi stronzi l\'ha fatto sparire. Scoprite CHI, CON COSA l\'ha portato via e DOVE l\'ha nascosto… prima di mezzanotte, o la nonna vi cancella dal testamento e lascia tutto al gatto, che almeno non rompe i coglioni!',
     ],
     crime: 'ha fatto sparire il panettone',
-    verdict: '{who} ha fatto sparire il panettone {with}, nascondendolo {loc}. Che pezzo di merda!',
-    escaped: 'È mezzanotte: il panettone è ormai digerito e la nonna vi ha diseredati tutti. Il colpevole l\'ha fatta franca, branco di coglioni!',
+    verdict: '{who} ha fatto sparire il panettone {with}, nascondendolo {loc}. Che gran pezzo di merda!',
+    escaped: 'È mezzanotte: il panettone è ormai digerito e la nonna vi ha diseredati tutti. Il colpevole l\'ha fatta franca, branco di coglioni senza speranza!',
     suspectCount: 6, maxRounds: 7, clueEvery: 1, disprove: 'all', autoNotes: true,
     penalty: { skip: 1 },
-    events: ['slitta', 'regalo', 'vischio', 'regalo'],
+    events: ['regalo', 'regalo', 'soffiata', 'soffiata', 'slitta', 'vischio', 'bis', 'trenino', 'ghiaccio'],
     objects: [
       { id: 'slittino', name: 'Slittino Truccato', emoji: '🛷', with: 'con lo Slittino Truccato' },
       { id: 'calza', name: 'Calza della Befana XXL', emoji: '🧦', with: 'con la Calza della Befana XXL' },
@@ -111,37 +119,34 @@ export const LEVELS = [
       { id: 'thermos', name: 'Thermos di Vin Brulé', emoji: '🍷', with: 'con il Thermos di Vin Brulé' },
     ],
     rooms: [
-      { id: 'cucina', name: 'Cucina', emoji: '🍲', loc: 'in cucina', col: 0, row: 0 },
-      { id: 'salotto', name: 'Salotto col Camino', emoji: '🔥', loc: 'nel salotto col camino', col: 1, row: 0 },
-      { id: 'sauna', name: 'Sauna', emoji: '♨️', loc: 'nella sauna', col: 2, row: 0 },
-      { id: 'terrazza', name: 'Terrazza Innevata', emoji: '⛄', loc: 'sulla terrazza innevata', col: 0, row: 1 },
-      { id: 'cantina', name: 'Cantina', emoji: '🧀', loc: 'in cantina', col: 1, row: 1 },
-      { id: 'legnaia', name: 'Legnaia', emoji: '🪵', loc: 'nella legnaia', col: 2, row: 1 },
+      { id: 'cucina', name: 'Cucina', emoji: '🍲', loc: 'in cucina', col: 0, row: 0, doors: ['S4', 'E1'] },
+      { id: 'salotto', name: 'Salotto col Camino', emoji: '🔥', loc: 'nel salotto col camino', col: 1, row: 0, doors: ['W2', 'S2', 'E1'] },
+      { id: 'sauna', name: 'Sauna', emoji: '♨️', loc: 'nella sauna', col: 2, row: 0, doors: ['W1', 'S1'] },
+      { id: 'terrazza', name: 'Terrazza Innevata', emoji: '⛄', loc: 'sulla terrazza innevata', col: 0, row: 1, doors: ['N4', 'E1'] },
+      { id: 'cantina', name: 'Cantina', emoji: '🧀', loc: 'in cantina', col: 1, row: 1, doors: ['N3', 'W2', 'E2'] },
+      { id: 'legnaia', name: 'Legnaia', emoji: '🪵', loc: 'nella legnaia', col: 2, row: 1, doors: ['N1', 'W1'] },
     ],
     grid: [3, 2],
-    edges: [
-      ['cucina', 'salotto', 2], ['salotto', 'sauna', 2], ['terrazza', 'cantina', 2], ['cantina', 'legnaia', 2],
-      ['cucina', 'terrazza', 1], ['salotto', 'cantina', 2], ['sauna', 'legnaia', 1],
-    ],
+    brindisi: [[8, 6], [17, 6], [2, 6], [23, 6], [12, 6], [8, 1], [17, 11]],
   },
   {
     id: 'medio', name: 'Lo Spumante Sabotato', difficulty: 'Medio', stars: 2,
     setting: 'Villa Bollicine · Veglione di Capodanno',
-    blurb: 'Il veglione dell\'anno, e qualche stronzo ha rovinato il brindisi. Più sospetti, meno aiuti.',
+    blurb: 'Il veglione dell\'anno, e qualche stronzo ha rovinato il brindisi. Più sospetti, meno aiuti, stessi coglioni.',
     duration: '30–45 min',
     theme: 'villa',
     story: [
-      'Villa Bollicine, 31 dicembre. Il veglione più atteso dell\'anno: 120 euro a testa, bevande escluse, dignità pure.',
-      'Nel secchiello del ghiaccio riposa la Riserva Millesimata per il brindisi di mezzanotte: l\'unica cosa che rende sopportabili i parenti.',
-      'Alle 23:00 il primo assaggio: gazzosa sgasata. Qualcuno ha sabotato lo spumante, e affrontare da sobri l\'anno nuovo e le vostre facce di merda non se ne parla.',
-      'Trovate CHI è stato, CON COSA ha fatto il danno e DOVE ha nascosto le bottiglie vere… o si brinda a gazzosa come all\'oratorio, sfigati.',
+      'Villa Bollicine, 31 dicembre. Il veglione più atteso dell\'anno: 120 euro a testa, bevande escluse, dignità pure. E voi, pezzenti, avete pagato a rate.',
+      'Nel secchiello del ghiaccio riposa la Riserva Millesimata per il brindisi di mezzanotte: l\'unica cosa che rende sopportabili i parenti e le loro domande del cazzo.',
+      'Alle 23:00 il primo assaggio: gazzosa sgasata, piscio di gatto. Qualcuno ha sabotato lo spumante, e affrontare da sobri l\'anno nuovo e le vostre facce di merda non se ne parla.',
+      'Trovate CHI è stato, CON COSA ha fatto il danno e DOVE ha nascosto le bottiglie vere… o si brinda a gazzosa come all\'oratorio, sfigati di merda.',
     ],
     crime: 'ha sabotato lo spumante',
-    verdict: '{who} ha sabotato lo spumante {with}, e ha nascosto le bottiglie {loc}. Che infame!',
-    escaped: 'È mezzanotte e si brinda a gazzosa, sobri e tristi come a un funerale. Il sabotatore se la ride e voi vi attaccate al cazzo!',
-    suspectCount: 8, maxRounds: 9, clueEvery: 2, disprove: 'first', autoNotes: true,
+    verdict: '{who} ha sabotato lo spumante {with}, e ha nascosto le bottiglie {loc}. Che infame bastardo!',
+    escaped: 'È mezzanotte e si brinda a gazzosa, sobri e tristi come a un funerale. Il sabotatore se la ride e voi vi attaccate al cazzo, coglioni!',
+    suspectCount: 8, maxRounds: 10, clueEvery: 2, disprove: 'first', autoNotes: true,
     penalty: { skip: 2 },
-    events: ['slitta', 'vischio', 'bis', 'regalo'],
+    events: ['regalo', 'soffiata', 'soffiata', 'slitta', 'vischio', 'bis', 'trenino', 'ghiaccio', 'abbiocco', 'figuraccia'],
     objects: [
       { id: 'imbuto', name: 'Imbuto Dorato', emoji: '🏆', with: 'con l\'Imbuto Dorato' },
       { id: 'cavatappi', name: 'Cavatappi di Famiglia', emoji: '🍾', with: 'con il Cavatappi di Famiglia' },
@@ -153,41 +158,37 @@ export const LEVELS = [
       { id: 'stella', name: 'Stella Filante', emoji: '🎊', with: 'con la Stella Filante' },
     ],
     rooms: [
-      { id: 'guardaroba', name: 'Guardaroba', emoji: '🧥', loc: 'nel guardaroba', col: 0, row: 0 },
-      { id: 'ballo', name: 'Sala da Ballo', emoji: '🪩', loc: 'nella sala da ballo', col: 1, row: 0 },
-      { id: 'vini', name: 'Cantina dei Vini', emoji: '🍷', loc: 'nella cantina dei vini', col: 2, row: 0 },
-      { id: 'tombola', name: 'Sala della Tombola', emoji: '🎱', loc: 'nella sala della tombola', col: 0, row: 1 },
-      { id: 'cucinav', name: 'Cucina', emoji: '🍽️', loc: 'in cucina', col: 2, row: 1 },
-      { id: 'garage', name: 'Garage', emoji: '🚗', loc: 'in garage', col: 0, row: 2 },
-      { id: 'panoramica', name: 'Terrazza Panoramica', emoji: '🎆', loc: 'sulla terrazza panoramica', col: 1, row: 2 },
-      { id: 'bagno', name: 'Bagno degli Ospiti', emoji: '🚽', loc: 'nel bagno degli ospiti', col: 2, row: 2 },
+      { id: 'guardaroba', name: 'Guardaroba', emoji: '🧥', loc: 'nel guardaroba', col: 0, row: 0, doors: ['E1', 'S4'] },
+      { id: 'ballo', name: 'Sala da Ballo', emoji: '🪩', loc: 'nella sala da ballo', col: 1, row: 0, doors: ['W2', 'S2', 'E1'] },
+      { id: 'vini', name: 'Cantina dei Vini', emoji: '🍷', loc: 'nella cantina dei vini', col: 2, row: 0, doors: ['W1', 'S2'] },
+      { id: 'tombola', name: 'Sala della Tombola', emoji: '🎱', loc: 'nella sala della tombola', col: 0, row: 1, doors: ['N4', 'E1', 'S2'] },
+      { id: 'cucinav', name: 'Cucina', emoji: '🍽️', loc: 'in cucina', col: 2, row: 1, doors: ['N2', 'W2', 'S3'] },
+      { id: 'garage', name: 'Garage', emoji: '🚗', loc: 'in garage', col: 0, row: 2, doors: ['N2', 'E1'] },
+      { id: 'panoramica', name: 'Terrazza Panoramica', emoji: '🎆', loc: 'sulla terrazza panoramica', col: 1, row: 2, doors: ['N3', 'W2', 'E2'] },
+      { id: 'bagno', name: 'Bagno degli Ospiti', emoji: '🚽', loc: 'nel bagno degli ospiti', col: 2, row: 2, doors: ['N3', 'W1'] },
     ],
     grid: [3, 3],
     hub: { id: 'fontana', name: 'Fontana di Spumante', emoji: '⛲', col: 1, row: 1 },
-    edges: [
-      ['guardaroba', 'ballo', 1], ['ballo', 'vini', 2], ['vini', 'cucinav', 1], ['cucinav', 'bagno', 2],
-      ['bagno', 'panoramica', 1], ['panoramica', 'garage', 2], ['garage', 'tombola', 1], ['tombola', 'guardaroba', 2],
-      ['ballo', 'panoramica', 3], ['tombola', 'cucinav', 3],
-    ],
+    brindisi: [[8, 6], [17, 6], [8, 13], [17, 13], [11, 9], [14, 10], [2, 6], [23, 13]],
   },
   {
     id: 'difficile', name: 'Il Furto della Mezzanotte', difficulty: 'Difficile', stars: 3,
     setting: 'Polo Nord S.p.A. · Notte di San Silvestro',
-    blurb: 'Hanno fregato il Conto alla Rovescia. Tutti sospettati, taccuino a mano e zero aiuti: arrangiatevi.',
+    blurb: 'Hanno fregato il Conto alla Rovescia. Tutti sospettati, taccuino a mano e zero aiuti: arrangiatevi, cazzo.',
     duration: '45–60 min',
     theme: 'polo',
     story: [
-      'Polo Nord S.p.A., l\'ultima notte dell\'anno. Contratti a chiamata, renne dopate e un Babbo Natale con tre cause di lavoro in corso.',
-      'Nella Torre dell\'Orologio è custodito il Grande Conto alla Rovescia: senza di lui l\'anno nuovo non comincia, e questo di merda non finisce.',
-      'Alle 23:00 suona l\'allarme: il meccanismo è sparito. Le renne sono nervose, gli elfi minacciano lo sciopero e Babbo è già al terzo amaro, come ogni sera da quando la Befana l\'ha mollato.',
-      'Siete tutti sospettati, nessuno escluso. Scoprite CHI l\'ha rubato, CON COSA e DOVE l\'ha nascosto — o resterete bloccati nel 31 dicembre per sempre, con questa gente di merda.',
+      'Polo Nord S.p.A., l\'ultima notte dell\'anno. Contratti a chiamata, renne dopate fino agli zoccoli e un Babbo Natale panzone con tre cause di lavoro in corso.',
+      'Nella Torre dell\'Orologio è custodito il Grande Conto alla Rovescia: senza di lui l\'anno nuovo non comincia, e questo anno di merda non finisce mai.',
+      'Alle 23:00 suona l\'allarme: il meccanismo è sparito. Le renne sono nervose, gli elfi minacciano lo sciopero e Babbo è già al terzo amaro, come ogni sera da quando la Befana l\'ha mollato per uno più giovane.',
+      'Siete tutti sospettati, nessuno escluso, pezzi di merda. Scoprite CHI l\'ha rubato, CON COSA e DOVE l\'ha nascosto — o resterete bloccati nel 31 dicembre per sempre, con questa gente del cazzo.',
     ],
     crime: 'ha rubato il Conto alla Rovescia',
-    verdict: '{who} ha rubato il Conto alla Rovescia {with}, e l\'ha nascosto {loc}. Mortacci sua!',
-    escaped: 'L\'orologio non scatta: siete bloccati nel 31 dicembre per sempre, con i parenti e il trenino. Il ladro ha vinto e voi siete fottuti!',
-    suspectCount: 10, maxRounds: 10, clueEvery: 0, disprove: 'first', autoNotes: false,
+    verdict: '{who} ha rubato il Conto alla Rovescia {with}, e l\'ha nascosto {loc}. Mortacci sua, che pezzo di merda!',
+    escaped: 'L\'orologio non scatta: siete bloccati nel 31 dicembre per sempre, con i parenti e il trenino. Il ladro ha vinto e voi siete fottuti, teste di cazzo!',
+    suspectCount: 10, maxRounds: 12, clueEvery: 0, disprove: 'first', autoNotes: false,
     penalty: { out: true },
-    events: ['slitta', 'vischio', 'bis', 'scambio', 'scambio'],
+    events: ['soffiata', 'soffiata', 'slitta', 'vischio', 'bis', 'scambio', 'scambio', 'trenino', 'ghiaccio', 'abbiocco', 'figuraccia'],
     objects: [
       { id: 'campanella', name: 'Campanella Ipnotica', emoji: '🔔', with: 'con la Campanella Ipnotica' },
       { id: 'bastoncino', name: 'Bastoncino di Zucchero Affilato', emoji: '🍭', with: 'con il Bastoncino di Zucchero Affilato' },
@@ -200,24 +201,20 @@ export const LEVELS = [
       { id: 'cioccolata', name: 'Cioccolata Soporifera', emoji: '☕', with: 'con la Cioccolata Soporifera' },
     ],
     rooms: [
-      { id: 'fabbrica', name: 'Fabbrica del Carbone', emoji: '🏭', loc: 'nella fabbrica del carbone', col: 0, row: 0 },
-      { id: 'officina', name: 'Officina dei Giocattoli', emoji: '🧸', loc: 'nell\'officina dei giocattoli', col: 1, row: 0 },
-      { id: 'stalla', name: 'Stalla delle Renne', emoji: '🦌', loc: 'nella stalla delle renne', col: 2, row: 0 },
-      { id: 'mensa', name: 'Mensa degli Elfi', emoji: '🍪', loc: 'nella mensa degli elfi', col: 0, row: 1 },
-      { id: 'torre', name: 'Torre dell\'Orologio', emoji: '🕛', loc: 'nella Torre dell\'Orologio', col: 1, row: 1 },
-      { id: 'ufficio', name: 'Ufficio di Babbo Natale', emoji: '🎅', loc: 'nell\'ufficio di Babbo Natale', col: 2, row: 1 },
-      { id: 'pista', name: 'Pista della Slitta', emoji: '🛷', loc: 'sulla pista della slitta', col: 0, row: 2 },
-      { id: 'deposito', name: 'Deposito Regali', emoji: '🎁', loc: 'nel deposito regali', col: 1, row: 2 },
-      { id: 'lettere', name: 'Sala delle Lettere', emoji: '✉️', loc: 'nella sala delle lettere', col: 2, row: 2 },
+      { id: 'fabbrica', name: 'Fabbrica del Carbone', emoji: '🏭', loc: 'nella fabbrica del carbone', col: 0, row: 0, doors: ['S4', 'E2'] },
+      { id: 'officina', name: 'Officina dei Giocattoli', emoji: '🧸', loc: 'nell\'officina dei giocattoli', col: 1, row: 0, doors: ['W1', 'S3', 'E1'] },
+      { id: 'stalla', name: 'Stalla delle Renne', emoji: '🦌', loc: 'nella stalla delle renne', col: 2, row: 0, doors: ['W2', 'S1'] },
+      { id: 'mensa', name: 'Mensa degli Elfi', emoji: '🍪', loc: 'nella mensa degli elfi', col: 0, row: 1, doors: ['N3', 'E1', 'S1'] },
+      { id: 'torre', name: 'Torre dell\'Orologio', emoji: '🕛', loc: 'nella Torre dell\'Orologio', col: 1, row: 1, doors: ['N2', 'W2', 'E1', 'S3'] },
+      { id: 'ufficio', name: 'Ufficio di Babbo Natale', emoji: '🎅', loc: 'nell\'ufficio di Babbo Natale', col: 2, row: 1, doors: ['N4', 'W2'] },
+      { id: 'pista', name: 'Pista della Slitta', emoji: '🛷', loc: 'sulla pista della slitta', col: 0, row: 2, doors: ['N3', 'E2'] },
+      { id: 'deposito', name: 'Deposito Regali', emoji: '🎁', loc: 'nel deposito regali', col: 1, row: 2, doors: ['N2', 'W1', 'E2'] },
+      { id: 'lettere', name: 'Sala delle Lettere', emoji: '✉️', loc: 'nella sala delle lettere', col: 2, row: 2, doors: ['N1', 'W2'] },
     ],
     grid: [3, 3],
-    // 'secret' = passaggio segreto tra due stanze lontane (botola)
-    edges: [
-      ['fabbrica', 'officina', 2], ['officina', 'stalla', 1], ['mensa', 'torre', 2], ['torre', 'ufficio', 2],
-      ['pista', 'deposito', 1], ['deposito', 'lettere', 2], ['fabbrica', 'mensa', 1], ['mensa', 'pista', 2],
-      ['officina', 'torre', 2], ['torre', 'deposito', 2], ['stalla', 'ufficio', 2], ['ufficio', 'lettere', 1],
-      ['fabbrica', 'lettere', 1, 'secret'], ['stalla', 'pista', 1, 'secret'],
-    ],
+    brindisi: [[8, 6], [17, 6], [8, 13], [17, 13], [2, 13], [23, 6], [13, 13], [12, 6], [0, 10], [25, 9]],
+    // passaggi segreti (botole) tra stanze lontane
+    secrets: [['fabbrica', 'lettere'], ['stalla', 'pista']],
   },
 ];
 
@@ -226,13 +223,98 @@ export const LEVELS = [
 // ------------------------------------------------------------
 export const levelById = (id) => LEVELS.find((l) => l.id === id);
 
-// Misure della pianta 3D: stanze in proporzione 3:2, corridoi in mezzo.
-export const ROOM_W = 8; export const ROOM_D = 5.34; export const GAP = 3.2;
+// La pianta è una griglia di caselle: ogni stanza ne occupa 6×4, i corridoi sono larghi 3
+// e tutto intorno gira un bordo di 1 casella. Le misure 3D derivano da qui.
+export const CELL = 4 / 3;
+const RW = 6; const RD = 4; const CW = 3; const EDGE = 1;
+export const ROOM_W = RW * CELL; export const ROOM_D = RD * CELL; export const GAP = CW * CELL;
 export function roomXZ(level, room) {
   return {
     x: (room.col - (level.grid[0] - 1) / 2) * (ROOM_W + GAP),
     z: (room.row - (level.grid[1] - 1) / 2) * (ROOM_D + GAP),
   };
+}
+
+const boards = {};
+/** La griglia di un livello: dimensioni, porte, caselle percorribili, Caselle Brindisi, passaggi segreti. */
+export function boardOf(level) {
+  if (boards[level.id]) return boards[level.id];
+  const [cols, rows] = level.grid;
+  const GC = EDGE * 2 + cols * RW + (cols - 1) * CW; const GR = EDGE * 2 + rows * RD + (rows - 1) * CW;
+  const key = (x, y) => `${x},${y}`;
+  const slot = (c, r) => ({ x0: EDGE + c * (RW + CW), y0: EDGE + r * (RD + CW) });
+  const solid = new Set(); const rooms = {}; const doors = [];
+  for (const room of level.rooms) {
+    const { x0, y0 } = slot(room.col, room.row);
+    rooms[room.id] = { x0, y0 };
+    for (let x = x0; x < x0 + RW; x++) for (let y = y0; y < y0 + RD; y++) solid.add(key(x, y));
+    for (const d of room.doors) {
+      const side = d[0]; const i = Number(d.slice(1));
+      const [x, y] = side === 'N' ? [x0 + i, y0 - 1] : side === 'S' ? [x0 + i, y0 + RD] : side === 'W' ? [x0 - 1, y0 + i] : [x0 + RW, y0 + i];
+      doors.push({ room: room.id, side, i, x, y });
+    }
+  }
+  let fountain = null;
+  if (level.hub) { // la piazza centrale è tutta percorribile, tranne la fontana (2×2 caselle)
+    const { x0, y0 } = slot(level.hub.col, level.hub.row);
+    fountain = { x0: x0 + 2, y0: y0 + 1 };
+    for (let x = x0 + 2; x < x0 + 4; x++) for (let y = y0 + 1; y < y0 + 3; y++) solid.add(key(x, y));
+  }
+  const walk = (x, y) => x >= 0 && y >= 0 && x < GC && y < GR && !solid.has(key(x, y));
+  const spots = (level.brindisi || []).map(([x, y]) => key(x, y));
+  const secret = {};
+  (level.secrets || []).forEach(([a, b]) => { (secret[a] = secret[a] || []).push(b); (secret[b] = secret[b] || []).push(a); });
+  boards[level.id] = { GC, GR, key, rooms, doors, walk, spots, secret, fountain };
+  return boards[level.id];
+}
+
+/** Centro di una casella nello spazio 3D. */
+export function cellXZ(level, x, y) {
+  const b = boardOf(level);
+  return { x: (x + 0.5 - b.GC / 2) * CELL, z: (y + 0.5 - b.GR / 2) * CELL };
+}
+
+export const SECRET_COST = 2;
+/**
+ * Quanto dista tutto da una posizione ({ room } oppure { cell: [x, y] }).
+ * Ritorna { rooms: { id: { cost, path, secret } }, spots: { "x,y": { cost, path } } }:
+ * path = le caselle da attraversare, una per passo; entrare in una stanza costa un passo in più.
+ */
+export function reachFrom(level, pos) {
+  const b = boardOf(level); const dist = new Map(); const prev = new Map(); const q = [];
+  const push = (x, y, d, from) => {
+    const k = b.key(x, y);
+    if (dist.has(k) || !b.walk(x, y)) return;
+    dist.set(k, d); prev.set(k, from); q.push([x, y]);
+  };
+  if (pos.room) b.doors.filter((d) => d.room === pos.room).forEach((d) => push(d.x, d.y, 1, null));
+  else if (pos.cell) push(pos.cell[0], pos.cell[1], 0, null);
+  for (let i = 0; i < q.length; i++) {
+    const [x, y] = q[i]; const k = b.key(x, y); const d = dist.get(k);
+    push(x + 1, y, d + 1, k); push(x - 1, y, d + 1, k); push(x, y + 1, d + 1, k); push(x, y - 1, d + 1, k);
+  }
+  const pathTo = (k) => {
+    const out = [];
+    for (let c = k; c; c = prev.get(c)) out.unshift(c.split(',').map(Number));
+    if (!pos.room) out.shift(); // la casella di partenza non è un passo
+    return out;
+  };
+  const rooms = {};
+  for (const r of level.rooms) {
+    if (r.id === pos.room) continue;
+    let best = null;
+    b.doors.forEach((d) => {
+      if (d.room !== r.id) return;
+      const k = b.key(d.x, d.y);
+      if (dist.has(k) && (!best || dist.get(k) < best.d)) best = { d: dist.get(k), k };
+    });
+    let out = best ? { cost: best.d + 1, path: pathTo(best.k), secret: false } : { cost: Infinity, path: [], secret: false };
+    if (pos.room && (b.secret[pos.room] || []).includes(r.id) && SECRET_COST <= out.cost) out = { cost: SECRET_COST, path: [], secret: true };
+    rooms[r.id] = out;
+  }
+  const spots = {};
+  b.spots.forEach((k) => { const d = dist.get(k); if (d) spots[k] = { cost: d, path: pathTo(k) }; });
+  return { rooms, spots };
 }
 export const charById = (id) => CHARACTERS.find((c) => c.id === id);
 
@@ -249,31 +331,6 @@ export function cardInfo(level, cardId) {
   }
   const r = level.rooms.find((x) => x.id === id);
   return { id: cardId, kind, key: id, name: r.name, emoji: r.emoji, color: '#1e8449', label: 'Luogo', loc: r.loc };
-}
-
-/** Cammini minimi dal luogo di partenza: { luogo: { cost, path } }. */
-export function shortestPaths(level, from) {
-  const dist = {}; const prev = {};
-  level.rooms.forEach((r) => { dist[r.id] = Infinity; });
-  dist[from] = 0;
-  const todo = new Set(level.rooms.map((r) => r.id));
-  while (todo.size) {
-    let u = null;
-    for (const id of todo) if (u === null || dist[id] < dist[u]) u = id;
-    todo.delete(u);
-    for (const [a, b, c] of level.edges) {
-      const v = a === u ? b : b === u ? a : null;
-      if (v && dist[u] + c < dist[v]) { dist[v] = dist[u] + c; prev[v] = u; }
-    }
-  }
-  const out = {};
-  for (const r of level.rooms) {
-    const path = [r.id];
-    let p = r.id;
-    while (prev[p]) { p = prev[p]; path.unshift(p); }
-    out[r.id] = { cost: dist[r.id], path };
-  }
-  return out;
 }
 
 /** Orario mostrato sulla TV: dalle 23:00 a mezzanotte. */

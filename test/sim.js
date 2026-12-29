@@ -1,6 +1,6 @@
 // Simulazione con bot: verifica che le partite arrivino sempre in fondo e misura la durata.
 import { createGame, action, tick, mulberry32 } from '../server/engine.js';
-import { CHARACTERS, levelById } from '../public/shared/content.js';
+import { CHARACTERS, levelById, reachFrom } from '../public/shared/content.js';
 
 function unknowns(s, p, sure) {
   const level = levelById(s.levelId);
@@ -42,6 +42,7 @@ function play(levelId, n, seed) {
     }
     const pid = s.cur && s.cur.pid;
     const p = pid && s.players.find((x) => x.id === pid);
+    const level = levelById(s.levelId);
     const u = p && unknowns(s, p, sure[pid]);
     const ready = u && u.who.length === 1 && u.what.length === 1 && u.where.length === 1;
     switch (s.phase) {
@@ -49,9 +50,17 @@ function play(levelId, n, seed) {
       case 'roll': act(pid, { type: 'roll' }); break;
       case 'event_target': act(pid, { type: 'target', pid: pick(s.cur.targets) }); break;
       case 'move': {
+        // va nelle stanze ancora sospette; se sono lontane si avvicina passando dai corridoi
         const want = s.cur.reach.filter((r) => u.where.includes(`r:${r}`));
-        const stay = u.where.includes(`r:${p.room}`);
-        act(pid, { type: 'move', room: want.length ? pick(want) : stay ? p.room : pick(s.cur.reach) });
+        const stay = p.room && u.where.includes(`r:${p.room}`);
+        if (want.length) { act(pid, { type: 'move', room: pick(want) }); break; }
+        if (stay) { act(pid, { type: 'move', room: p.room }); break; }
+        if (s.cur.fly) { act(pid, { type: 'move', room: pick(s.cur.reach) }); break; }
+        const r = reachFrom(level, p.room ? { room: p.room } : { cell: p.cell });
+        const far = Object.keys(r.rooms).filter((id) => u.where.includes(`r:${id}`)).sort((x, y) => r.rooms[x].cost - r.rooms[y].cost);
+        if (s.cur.spots.length && brng() < 0.35) { act(pid, { type: 'move', spot: pick(s.cur.spots) }); break; }
+        if (p.room && brng() < 0.4) { act(pid, { type: 'move', room: p.room }); break; }
+        act(pid, { type: 'move', room: far.length ? far[0] : s.cur.reach.length ? pick(s.cur.reach) : Object.keys(r.rooms)[0] });
         break;
       }
       case 'suggest':

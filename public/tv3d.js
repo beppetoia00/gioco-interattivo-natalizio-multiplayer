@@ -1,6 +1,6 @@
 // Tabellone 3D per la TV (Three.js): diorama sospeso con luoghi, pedine, dado, neve e fuochi d'artificio.
 import * as THREE from '/vendor/three.module.js';
-import { charById, ROOM_W, ROOM_D, GAP, roomXZ } from '/shared/content.js';
+import { charById, ROOM_W, ROOM_D, CELL, roomXZ, boardOf, cellXZ } from '/shared/content.js';
 import { asset } from '/shared/common.js';
 
 const THEMES = {
@@ -49,7 +49,7 @@ export class Board3D {
     this.camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.5, 300);
     this.world = new THREE.Group(); this.pawnsG = new THREE.Group(); this.fxG = new THREE.Group();
     this.scene.add(this.world, this.pawnsG, this.fxG);
-    this.tweens = []; this.pawns = {}; this.rooms = {}; this.bursts = []; this.twinkles = [];
+    this.tweens = []; this.pawns = {}; this.rooms = {}; this.spots = {}; this.bursts = []; this.twinkles = [];
     this.cam = { pos: new THREE.Vector3(0, 24, 30), look: new THREE.Vector3(), dPos: new THREE.Vector3(0, 24, 30), dLook: new THREE.Vector3() };
     this.time = 0; this.fwOn = false; this.fwNext = 0; this.activePid = null; this.R = 14; this.zoomMode = 'overview';
     this.onBurst = null;
@@ -105,9 +105,8 @@ export class Board3D {
       }),
     });
     // ordine facce BoxGeometry: +x, -x, +y, -y, +z, -z
-    this.die = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), [3, 4, 1, 6, 2, 5].map(face));
-    this.die.castShadow = true; this.die.visible = false;
-    this.scene.add(this.die);
+    const faces = [3, 4, 1, 6, 2, 5].map(face); const dieG = new THREE.BoxGeometry(1.35, 1.35, 1.35);
+    this.dice = [0, 1].map(() => { const d = new THREE.Mesh(dieG, faces); d.castShadow = true; d.visible = false; this.scene.add(d); return d; });
 
     // anello della pedina attiva
     this.activeRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 10, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
@@ -134,14 +133,15 @@ export class Board3D {
     try { await document.fonts.load('40px "Lilita One"'); } catch { /* ignora */ }
     if (this.level !== level) return;
     this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-    this.world.clear(); this.rooms = {}; this.twinkles = [];
+    this.world.clear(); this.rooms = {}; this.spots = {}; this.twinkles = [];
     Object.values(this.pawns).forEach((p) => this.pawnsG.remove(p.g)); this.pawns = {};
     this.hemi.color.set(th.hemi[0]); this.hemi.groundColor.set(th.hemi[1]); this.sun.color.set(th.sun);
     this.scene.fog = new THREE.FogExp2(th.fog, 0.004);
 
-    const [cols, rows] = level.grid; const M = 2.4;
-    const Wb = this.Wb = cols * ROOM_W + (cols - 1) * GAP + M * 2;
-    const Db = this.Db = rows * ROOM_D + (rows - 1) * GAP + M * 2;
+    // la griglia di caselle più un bordo decorativo tutto intorno
+    const B = this.B = boardOf(level); const M = 1.9;
+    const Wb = this.Wb = B.GC * CELL + M * 2;
+    const Db = this.Db = B.GR * CELL + M * 2;
     this.R = Math.max(Wb, Db) / 2;
     const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
 
@@ -190,78 +190,82 @@ export class Board3D {
     const pos = {};
     level.rooms.forEach((r, i) => { pos[r.id] = roomXZ(level, r); this.buildRoom(r, i, pos[r.id], th, std); });
 
-    // corridoi: una casella per ogni passo tra una porta e l'altra, botole per i passaggi segreti
-    this.edges = {}; this.secret = {};
-    const TILE = 1.2;
+    // corridoi: una griglia di caselle, la pedina avanza di una casella per ogni punto dei dadi
     const pathCss = `#${th.path.toString(16).padStart(6, '0')}`;
     const tileTex = canvasTex(128, 128, (g) => {
       g.fillStyle = '#2a1a10'; g.fillRect(0, 0, 128, 128);
-      roundRect(g, 5, 5, 118, 118, 16); g.fillStyle = pathCss; g.fill();
-      roundRect(g, 15, 15, 98, 98, 10); g.fillStyle = '#fff3d2'; g.fill();
-      g.save(); g.translate(64, 64); g.rotate(Math.PI / 4); g.globalAlpha = 0.55; g.fillStyle = pathCss; g.fillRect(-15, -15, 30, 30); g.restore();
+      roundRect(g, 4, 4, 120, 120, 14); g.fillStyle = pathCss; g.fill();
+      roundRect(g, 12, 12, 104, 104, 9); g.fillStyle = '#fff3d2'; g.fill();
+      g.globalAlpha = 0.2; g.fillStyle = pathCss; g.beginPath(); g.arc(64, 64, 13, 0, 7); g.fill();
     });
-    const tileG = new THREE.BoxGeometry(TILE, 0.14, TILE);
-    const tileMat = std(0xffffff, { map: tileTex, roughness: 0.5, emissive: 0xfff3d2, emissiveIntensity: 0.12 });
-    const matG = new THREE.BoxGeometry(1.5, 0.06, 0.5);
-    const hubXZ = level.hub ? roomXZ(level, level.hub) : null;
+    const TILE = CELL * 0.94;
+    const tileG = new THREE.BoxGeometry(TILE, 0.12, TILE);
+    const tileMat = std(0xffffff, { map: tileTex, roughness: 0.55, emissive: 0xfff3d2, emissiveIntensity: 0.08 });
+    const doorKeys = new Set(B.doors.map((d) => B.key(d.x, d.y)));
+    const plain = [];
+    for (let x = 0; x < B.GC; x++) for (let y = 0; y < B.GR; y++) { const k = B.key(x, y); if (B.walk(x, y) && !doorKeys.has(k) && !B.spots.includes(k)) plain.push([x, y]); }
+    const tiles = new THREE.InstancedMesh(tileG, tileMat, plain.length);
+    const mtx = new THREE.Matrix4(); const shade = [new THREE.Color(0xffffff), new THREE.Color(0xdccdae)];
+    plain.forEach(([x, y], i) => { const c = cellXZ(level, x, y); mtx.makeTranslation(c.x, 0.06, c.z); tiles.setMatrixAt(i, mtx); tiles.setColorAt(i, shade[(x + y) % 2]); });
+    tiles.receiveShadow = true; this.world.add(tiles);
+
+    // porte: una casella con la freccia davanti a ogni varco nel muro
+    const doorTex = canvasTex(128, 128, (g) => {
+      g.fillStyle = '#2a1a10'; g.fillRect(0, 0, 128, 128);
+      roundRect(g, 4, 4, 120, 120, 14); g.fillStyle = '#fff3d2'; g.fill();
+      roundRect(g, 12, 12, 104, 104, 9); g.fillStyle = '#b3261e'; g.fill();
+      g.fillStyle = '#fff3d2'; g.beginPath(); g.moveTo(64, 20); g.lineTo(102, 66); g.lineTo(80, 66); g.lineTo(80, 106); g.lineTo(48, 106); g.lineTo(48, 66); g.lineTo(26, 66); g.closePath(); g.fill();
+    });
+    const doorTileMat = std(0xffffff, { map: doorTex, roughness: 0.5, emissive: 0xb3261e, emissiveIntensity: 0.3 });
+    const openMat = std(0x1c0f08, { roughness: 0.9 });
+    const turn = { S: 0, N: Math.PI, W: -Math.PI / 2, E: Math.PI / 2 }; // la freccia punta dentro la stanza
+    B.doors.forEach((d) => {
+      const c = cellXZ(level, d.x, d.y); const R = pos[d.room]; const horiz = d.side === 'N' || d.side === 'S';
+      const tile = new THREE.Mesh(tileG, doorTileMat); tile.position.set(c.x, 0.07, c.z); tile.rotation.y = turn[d.side]; tile.receiveShadow = true;
+      // il varco: dietro il muro è alto, ai lati medio, davanti basso
+      const wallH = horiz ? (d.side === 'N' ? 1.9 : 0.4) : 1.15; const dh = Math.min(wallH, 1.3) - 0.02;
+      const gap = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 1.05 : 0.36, dh, horiz ? 0.36 : 1.05), openMat);
+      gap.position.set(horiz ? c.x : R.x + (d.side === 'W' ? -1 : 1) * ROOM_W / 2, dh / 2, horiz ? R.z + (d.side === 'N' ? -1 : 1) * ROOM_D / 2 : c.z);
+      this.world.add(tile, gap);
+    });
+
+    // Caselle Brindisi: chi ci si ferma gira una carta a sorpresa
+    const spotTex = canvasTex(256, 256, (g) => this.drawSpot(g, null));
+    const spotUrl = asset('ui/casella-brindisi');
+    if (spotUrl) loadImg(spotUrl).then((img) => { if (img) { this.drawSpot(spotTex.image.getContext('2d'), img); spotTex.needsUpdate = true; } });
+    const spotMat = this.spotMat = std(0xffffff, { map: spotTex, roughness: 0.35, metalness: 0.2, emissive: 0xffc857, emissiveMap: spotTex, emissiveIntensity: 0.45 });
+    const spotG = new THREE.BoxGeometry(TILE, 0.2, TILE);
+    const glassTex = canvasTex(128, 128, (g) => { g.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🥂', 64, 70); });
+    B.spots.forEach((k, i) => {
+      const [x, y] = k.split(',').map(Number); const c = cellXZ(level, x, y);
+      const tile = new THREE.Mesh(spotG, spotMat); tile.position.set(c.x, 0.1, c.z); tile.receiveShadow = true;
+      const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glassTex, transparent: true, depthWrite: false, fog: false })); icon.position.set(c.x, 1.2, c.z); icon.renderOrder = 4;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.09, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0 }));
+      ring.rotation.x = Math.PI / 2; ring.position.set(c.x, 0.3, c.z);
+      this.world.add(tile, icon, ring);
+      this.spots[k] = { tile, icon, ring, pos: new THREE.Vector3(c.x, 0.2, c.z), hl: false, ph: i * 1.3 };
+    });
+
+    // passaggi segreti: due botole dello stesso colore
     const secretCols = [0xff4fd8, 0x35e0ff, 0xb6ff3b];
-    let sIdx = 0;
-    for (const [a, b, cost, kind] of level.edges) {
-      const A = pos[a]; const B = pos[b];
-      if (kind === 'secret') {
-        const col = secretCols[sIdx++ % secretCols.length];
-        [a, b].forEach((id) => {
-          const hole = new THREE.Mesh(new THREE.CircleGeometry(0.62, 28), new THREE.MeshBasicMaterial({ color: 0x08080f }));
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.1, 8, 28), new THREE.MeshBasicMaterial({ color: col }));
-          const p = new THREE.Vector3(pos[id].x - ROOM_W / 2 + 1.1 + (sIdx - 1) * 0.2, 0.1, pos[id].z - ROOM_D / 2 + 1.2);
-          hole.rotation.x = -Math.PI / 2; hole.position.copy(p); ring.rotation.x = Math.PI / 2; ring.position.copy(p).setY(0.14);
-          this.world.add(hole, ring); this.twinkles.push({ m: ring, ph: sIdx });
-          this.rooms[id].hole = p;
-        });
-        this.secret[`${a}|${b}`] = this.secret[`${b}|${a}`] = true;
-        continue;
-      }
-      const dir = new THREE.Vector3(B.x - A.x, 0, B.z - A.z); const len = dir.length(); dir.normalize();
-      const t = Math.min(Math.abs(dir.x) > 0.01 ? ROOM_W / 2 / Math.abs(dir.x) : Infinity, Math.abs(dir.z) > 0.01 ? ROOM_D / 2 / Math.abs(dir.z) : Infinity);
-      const s = new THREE.Vector3(A.x, 0, A.z).addScaledVector(dir, t); const e = new THREE.Vector3(B.x, 0, B.z).addScaledVector(dir, -t);
-      void len;
-      const doorMat = std(0x7a1f2b, { roughness: 0.6 });
-      const openMat = std(0x1c0f08, { roughness: 0.9 });
-      const alongX = Math.abs(dir.x) > 0.5;
-      [s, e].forEach((p, k) => {
-        const out = k ? -1 : 1; // verso il corridoio
-        const mat = new THREE.Mesh(matG, doorMat); mat.position.set(p.x + dir.x * out * 0.32, 0.04, p.z + dir.z * out * 0.32);
-        mat.rotation.y = alongX ? Math.PI / 2 : 0; this.world.add(mat);
-        // la porta: un varco scuro nel muro (dietro alto, ai lati medio, davanti basso)
-        const wz = dir.z * out; const wallH = alongX ? 1.15 : (wz < 0 ? 1.9 : 0.4);
-        const dh = Math.min(wallH, 1.3) - 0.02;
-        const door = new THREE.Mesh(new THREE.BoxGeometry(alongX ? 0.36 : 1.3, dh, alongX ? 1.3 : 0.36), openMat);
-        door.position.set(p.x, dh / 2, p.z); this.world.add(door);
-      });
-      // tante caselle quanti sono i passi: chi attraversa l'ultima è alla porta
-      const L = s.distanceTo(e); const tiles = [];
-      const mid = s.clone().lerp(e, 0.5);
-      const viaHub = hubXZ && Math.hypot(mid.x - hubXZ.x, mid.z - hubXZ.z) < 0.6;
-      for (let i = 1; i <= cost; i++) {
-        let d = 0.3 + (L - 0.6) * (i - 0.5) / cost;
-        if (viaHub && cost >= 2) d = i === 1 ? GAP / 2 : i === cost ? L - GAP / 2 : GAP / 2 + (L - GAP) * (i - 1) / (cost - 1);
-        const p = s.clone().addScaledVector(dir, d);
-        tiles.push(p);
-        if (viaHub && Math.hypot(p.x - hubXZ.x, p.z - hubXZ.z) < 2.7) continue; // la fontana fa da casella centrale
-        const tl = new THREE.Mesh(tileG, tileMat); tl.position.set(p.x, 0.07, p.z); tl.receiveShadow = true; tl.castShadow = true; this.world.add(tl);
-      }
-      this.edges[`${a}|${b}`] = tiles; this.edges[`${b}|${a}`] = tiles.slice().reverse();
-    }
+    (level.secrets || []).forEach((pair, n) => pair.forEach((id) => {
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.62, 28), new THREE.MeshBasicMaterial({ color: 0x08080f }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.1, 8, 28), new THREE.MeshBasicMaterial({ color: secretCols[n % secretCols.length] }));
+      const hp = new THREE.Vector3(pos[id].x - ROOM_W / 2 + 1.1, 0.1, pos[id].z - ROOM_D / 2 + 1.2);
+      hole.rotation.x = -Math.PI / 2; hole.position.copy(hp); ring.rotation.x = Math.PI / 2; ring.position.copy(hp).setY(0.14);
+      this.world.add(hole, ring); this.twinkles.push({ m: ring, ph: n });
+      this.rooms[id].hole = hp;
+    }));
 
-    // il centro della villa: fontana di spumante
+    // il centro della villa: la fontana di spumante occupa le quattro caselle in mezzo alla piazza
     if (level.hub) {
-      const h = roomXZ(level, level.hub);
-      const plaza = new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.05, 0.1, 48), std(0xfff3d2, { roughness: 0.6 })); plaza.position.set(h.x, 0.05, h.z); plaza.receiveShadow = true;
-      const plazaRim = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.25, 0.06, 48), std(th.path, { roughness: 0.5 })); plazaRim.position.set(h.x, 0.03, h.z);
-      this.world.add(plazaRim, plaza, this.mkFountain(h.x, h.z, th, std));
+      const hxz = roomXZ(level, level.hub);
+      const f = this.mkFountain(hxz.x, hxz.z, th, std); f.scale.setScalar(0.52);
+      f.children.forEach((ch) => { if (ch.isSprite) { ch.scale.multiplyScalar(1.7); ch.position.y = 5.4; } });
+      this.world.add(f);
     }
 
-    // decorazioni: bordi e incroci dei corridoi
+    // decorazioni lungo il bordo, fuori dalle caselle
     const rnd = (() => { let sd = level.id.length * 977 + 13; return () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; })();
     const deco = (x, z, sc) => {
       const k = rnd(); let o;
@@ -270,14 +274,11 @@ export class Board3D {
       else o = k < 0.6 ? this.mkTree(x, z, rnd, true) : k < 0.8 ? this.mkSnowman(x, z, rnd) : this.mkPresent(x, z, rnd, th);
       o.scale.multiplyScalar(sc); this.world.add(o);
     };
-    for (let c = 0; c < cols - 1; c++) for (let r = 0; r < rows - 1; r++) {
-      deco((c - (cols - 2) / 2) * (ROOM_W + GAP), (r - (rows - 2) / 2) * (ROOM_D + GAP), 0.62);
-    }
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 28; i++) {
       const side = i % 4; const u = rnd();
-      const x = side < 2 ? (u - 0.5) * (Wb - 2) : (side === 2 ? -1 : 1) * (Wb / 2 - 1.1);
-      const z = side < 2 ? (side === 0 ? -1 : 1) * (Db / 2 - 1.05) : (u - 0.5) * (Db - 2);
-      deco(x, z, side === 1 ? 0.5 : 0.75);
+      const x = side < 2 ? (u - 0.5) * (Wb - 2) : (side === 2 ? -1 : 1) * (Wb / 2 - 0.95);
+      const z = side < 2 ? (side === 0 ? -1 : 1) * (Db / 2 - 0.95) : (u - 0.5) * (Db - 2);
+      deco(x, z, side === 1 ? 0.42 : 0.6);
     }
 
     // aurora per il Polo Nord
@@ -352,6 +353,19 @@ export class Board3D {
     c.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.globalAlpha = 0.92; c.fillText(room.emoji, w / 2, 128); c.globalAlpha = 1;
     c.restore();
+  }
+
+  /** La Casella Brindisi vista dall'alto: la tua illustrazione, oppure una piastrella dorata disegnata dal codice. */
+  drawSpot(g, img) {
+    g.clearRect(0, 0, 256, 256);
+    if (img) { roundRect(g, 0, 0, 256, 256, 26); g.save(); g.clip(); g.drawImage(img, 0, 0, 256, 256); g.restore(); return; }
+    g.fillStyle = '#5a0f14'; g.fillRect(0, 0, 256, 256);
+    const gr = g.createRadialGradient(128, 128, 20, 128, 128, 170); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.55, '#ffc23d'); gr.addColorStop(1, '#d98a00');
+    roundRect(g, 10, 10, 236, 236, 30); g.fillStyle = gr; g.fill();
+    g.lineWidth = 12; g.strokeStyle = '#b3261e'; roundRect(g, 22, 22, 212, 212, 22); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    [[52, 52], [204, 52], [52, 204], [204, 204]].forEach(([x, y]) => { g.beginPath(); for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; const r = k % 2 ? 5 : 15; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); });
+    g.font = '132px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🥂', 128, 138);
   }
 
   signTex(room) {
@@ -522,7 +536,14 @@ export class Board3D {
     return new THREE.Vector3(r.pos.x + x, 0.08, r.pos.z + z);
   }
 
-  /** Allinea le pedine allo stato di gioco (chi è in quale luogo). */
+  /** Dove sta una pedina ferma su una casella del corridoio (se sono in più si stringono). */
+  cellPos(cell, k = 0, n = 1) {
+    const c = cellXZ(this.level, cell[0], cell[1]);
+    const r = n > 1 ? 0.36 : 0; const a = (k / n) * Math.PI * 2 + 0.6;
+    return new THREE.Vector3(c.x + Math.cos(a) * r, 0.13, c.z + Math.sin(a) * r);
+  }
+
+  /** Allinea le pedine allo stato di gioco (chi è in quale stanza o su quale casella). */
   syncPawns(players) {
     if (!this.level) return;
     const ids = new Set(players.map((p) => p.id));
@@ -534,7 +555,7 @@ export class Board3D {
         this.pawnsG.add(pw.g);
       }
       const pw = this.pawns[p.id];
-      if (!pw.busy) pw.room = p.room;
+      if (!pw.busy) { pw.room = p.room; pw.cell = p.cell || null; }
       pw.out = p.out;
     });
     this.order = players.map((p) => p.id);
@@ -542,12 +563,16 @@ export class Board3D {
   }
 
   reslot() {
-    const byRoom = {};
-    (this.order || []).forEach((id) => { const pw = this.pawns[id]; if (pw && pw.room) (byRoom[pw.room] = byRoom[pw.room] || []).push(id); });
-    Object.entries(byRoom).forEach(([roomId, ids]) => ids.forEach((id, k) => {
+    const groups = {};
+    (this.order || []).forEach((id) => {
+      const pw = this.pawns[id]; if (!pw) return;
+      const k = pw.room ? `r:${pw.room}` : pw.cell ? `c:${pw.cell[0]},${pw.cell[1]}` : null;
+      if (k) (groups[k] = groups[k] || []).push(id);
+    });
+    Object.entries(groups).forEach(([key, ids]) => ids.forEach((id, k) => {
       const pw = this.pawns[id];
       if (pw.busy) return;
-      const target = this.slotPos(roomId, k, ids.length);
+      const target = key[0] === 'r' ? this.slotPos(pw.room, k, ids.length) : this.cellPos(pw.cell, k, ids.length);
       pw.g.scale.setScalar(pw.out ? 0.7 : 1);
       if (pw.fresh) { pw.fresh = false; pw.g.position.copy(target); return; }
       if (pw.g.position.distanceTo(target) > 0.05) {
@@ -557,27 +582,26 @@ export class Board3D {
     }));
   }
 
-  /** Muove la pedina lungo il percorso (lista di luoghi) saltando sulle pietre. */
+  /** Il posto libero in una stanza per una pedina che ci sta arrivando. */
+  arrivalPos(pid, roomId) {
+    const others = (this.order || []).filter((id) => id !== pid && this.pawns[id] && this.pawns[id].room === roomId && !this.pawns[id].busy);
+    return this.slotPos(roomId, others.length, others.length + 1);
+  }
+
+  /** Muove la pedina una casella alla volta: path = { cells, room, secret } come lo manda il server. */
   async movePawn(pid, path, fly, onStep) {
     const pw = this.pawns[pid];
-    if (!pw || !path || path.length < 2) return;
+    if (!pw || !path) return;
     pw.busy = true;
-    const dest = path[path.length - 1];
-    const others = (this.order || []).filter((id) => id !== pid && this.pawns[id] && this.pawns[id].room === dest && !this.pawns[id].busy);
-    const final = this.slotPos(dest, others.length, others.length + 1);
+    const cells = path.cells || []; const room = path.room || null;
+    const final = room ? this.arrivalPos(pid, room) : null;
     const pts = [];
-    if (fly) pts.push({ to: final, fly: true });
+    const holeA = pw.room && this.rooms[pw.room] && this.rooms[pw.room].hole; const holeB = room && this.rooms[room] && this.rooms[room].hole;
+    if (fly && final) pts.push({ to: final, fly: true });
+    else if (path.secret && holeA && holeB) pts.push({ to: holeA.clone() }, { to: holeB.clone(), tunnel: true }, { to: final });
     else {
-      for (let i = 0; i < path.length - 1; i++) {
-        const last = i === path.length - 2;
-        const end = last ? final : this.rooms[path[i + 1]].pos.clone();
-        if (this.secret[`${path[i]}|${path[i + 1]}`]) {
-          pts.push({ to: this.rooms[path[i]].hole.clone() }, { to: this.rooms[path[i + 1]].hole.clone(), tunnel: true }, { to: end });
-        } else {
-          (this.edges[`${path[i]}|${path[i + 1]}`] || []).forEach((s) => pts.push({ to: new THREE.Vector3(s.x, 0.12, s.z) }));
-          pts.push({ to: end });
-        }
-      }
+      cells.forEach((c) => pts.push({ to: this.cellPos(c) }));
+      if (final) pts.push({ to: final });
     }
     for (const step of pts) {
       const from = pw.g.position.clone(); const to = step.to;
@@ -587,7 +611,7 @@ export class Board3D {
         await this.tween(0.3, (t) => { pw.g.scale.setScalar(0.05 + t * 0.95); pw.g.rotation.y = (1 - t) * 6; pw.g.position.y = to.y + Math.sin(t * Math.PI) * 1.6; });
       } else {
         const dist = from.distanceTo(to);
-        const hgt = step.fly ? 7 : Math.max(0.8, dist * 0.28); const dur = step.fly ? 1.5 : Math.min(0.42, 0.2 + dist * 0.035);
+        const hgt = step.fly ? 7 : Math.max(0.5, dist * 0.28); const dur = step.fly ? 1.5 : Math.min(0.42, 0.2 + dist * 0.035);
         await this.tween(dur, (t) => {
           pw.g.position.lerpVectors(from, to, t); pw.g.position.y += Math.sin(t * Math.PI) * hgt;
           if (step.fly) pw.g.rotation.y = t * Math.PI * 4;
@@ -596,39 +620,68 @@ export class Board3D {
       pw.g.rotation.y = 0; pw.g.scale.setScalar(1);
       if (onStep) onStep();
     }
-    pw.room = dest; pw.busy = false;
+    pw.room = room; pw.cell = room ? null : (cells[cells.length - 1] || pw.cell); pw.busy = false;
+    const spot = !room && pw.cell && this.spots[`${pw.cell[0]},${pw.cell[1]}`];
+    if (spot) this.burst(spot.pos.clone().setY(1.6), 0xffc857, 0.45);
+    this.reslot();
+  }
+
+  /** Carte Brindisi che spostano di colpo: 'slide' = scivolone all'indietro, 'fly' = trascinato in volo. */
+  async warpPawn(pid, to, style) {
+    const pw = this.pawns[pid];
+    if (!pw || !to) return;
+    pw.busy = true;
+    const target = to.room ? this.arrivalPos(pid, to.room) : this.cellPos(to.cell);
+    const from = pw.g.position.clone();
+    if (style === 'slide') {
+      await this.tween(1.5, (t) => { pw.g.position.lerpVectors(from, target, t); pw.g.rotation.y = t * Math.PI * 6; pw.g.rotation.z = Math.sin(t * Math.PI) * 0.7; }, easeOut);
+    } else {
+      await this.tween(1.8, (t) => { pw.g.position.lerpVectors(from, target, t); pw.g.position.y += Math.sin(t * Math.PI) * 6; pw.g.rotation.y = t * Math.PI * 6; });
+    }
+    pw.g.rotation.set(0, 0, 0);
+    pw.room = to.room || null; pw.cell = to.room ? null : to.cell; pw.busy = false;
     this.reslot();
   }
 
   setActive(pid) { this.activePid = pid; }
 
-  highlight(roomIds) {
-    const set = new Set(roomIds || []);
+  /** Accende le stanze raggiungibili e le Caselle Brindisi a portata di dadi. */
+  highlight(roomIds, spotKeys) {
+    const set = new Set(roomIds || []); const sp = new Set(spotKeys || []);
     Object.entries(this.rooms).forEach(([id, r]) => { r.hl = set.has(id); });
+    Object.entries(this.spots).forEach(([k, s]) => { s.hl = sp.has(k); });
   }
 
-  /** Lancia il dado vicino alla pedina attiva e mostra il valore. */
-  async rollDie(value) {
+  /** Lancia i due dadi vicino alla pedina attiva e mostra i valori. */
+  async rollDie(values) {
+    const vals = Array.isArray(values) ? values : [values];
     const pw = this.pawns[this.activePid];
     const base = pw ? pw.g.position.clone() : new THREE.Vector3();
     const toCam = this.cam.pos.clone().sub(base).setY(0).normalize();
-    const land = base.clone().addScaledVector(toCam, 2.6).setY(1.3);
+    const land = base.clone().addScaledVector(toCam, 2.8).setY(1.2);
     land.x += 1.2;
-    const rot = { 1: [0, 0], 6: [Math.PI, 0], 3: [0, Math.PI / 2], 4: [0, -Math.PI / 2], 2: [-Math.PI / 2, 0], 5: [Math.PI / 2, 0] }[value] || [0, 0];
-    const d = this.die; d.visible = true; d.scale.setScalar(1);
-    await this.tween(1.5, (t) => {
-      const bounce = t < 0.55 ? 1 - (t / 0.55) ** 2 : Math.abs(Math.sin(((t - 0.55) / 0.45) * Math.PI * 2)) * 0.28 * (1 - t);
-      d.position.set(land.x - (1 - t) * 3, land.y + bounce * 9, land.z);
-      const spin = (1 - easeOut(t)) * Math.PI * 6;
-      d.rotation.set(rot[0] + spin, spin * 0.7, rot[1] + spin * 0.5);
-    }, (t) => t);
-    d.rotation.set(rot[0], 0, rot[1]);
-    await this.tween(0.25, (t) => d.scale.setScalar(1 + Math.sin(t * Math.PI) * 0.35));
+    const rots = { 1: [0, 0], 6: [Math.PI, 0], 3: [0, Math.PI / 2], 4: [0, -Math.PI / 2], 2: [-Math.PI / 2, 0], 5: [Math.PI / 2, 0] };
+    await Promise.all(this.dice.map(async (d, i) => {
+      if (i >= vals.length) { d.visible = false; return; }
+      const rot = rots[vals[i]] || [0, 0]; const dx = (i - (vals.length - 1) / 2) * 2.1; const lag = i * 0.12;
+      d.visible = true; d.scale.setScalar(1);
+      await this.tween(1.5 + lag, (t) => {
+        const bounce = t < 0.55 ? 1 - (t / 0.55) ** 2 : Math.abs(Math.sin(((t - 0.55) / 0.45) * Math.PI * 2)) * 0.28 * (1 - t);
+        d.position.set(land.x + dx - (1 - t) * (3 + i), land.y + bounce * (9 - i * 1.5), land.z + (i ? 0.5 : -0.2) * (1 - t) * 3);
+        const spin = (1 - easeOut(t)) * Math.PI * (6 + i * 2);
+        d.rotation.set(rot[0] + spin, spin * 0.7, rot[1] + spin * 0.5);
+      }, (t) => t);
+      d.rotation.set(rot[0], 0, rot[1]);
+      await this.tween(0.25, (t) => d.scale.setScalar(1 + Math.sin(t * Math.PI) * 0.35));
+    }));
   }
 
   hideDie() {
-    if (!this.die.visible) return;
-    this.tween(0.3, (t) => this.die.scale.setScalar(1 - t)).then(() => { this.die.visible = false; });
+    this.dice.forEach((d) => {
+      if (!d.visible || d.hiding) return;
+      d.hiding = true;
+      this.tween(0.3, (t) => d.scale.setScalar(1 - t)).then(() => { d.visible = false; d.hiding = false; });
+    });
   }
 
   // ---------- telecamera ----------
@@ -653,11 +706,11 @@ export class Board3D {
   // ---------- fuochi d'artificio ----------
   fireworks(on) { this.fwOn = on; }
 
-  burst(pos, color) {
-    const n = 110; const arr = new Float32Array(n * 3); const vel = [];
+  burst(pos, color, power = 1) {
+    const n = power < 1 ? 60 : 110; const arr = new Float32Array(n * 3); const vel = [];
     for (let i = 0; i < n; i++) {
       arr[i * 3] = pos.x; arr[i * 3 + 1] = pos.y; arr[i * 3 + 2] = pos.z;
-      const v = new THREE.Vector3().randomDirection().multiplyScalar(4 + Math.random() * 6); vel.push(v);
+      const v = new THREE.Vector3().randomDirection().multiplyScalar((4 + Math.random() * 6) * power); vel.push(v);
     }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: this.dotTex, size: 0.75, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
@@ -693,6 +746,15 @@ export class Board3D {
       r.ringMat.emissiveIntensity += (target - r.ringMat.emissiveIntensity) * Math.min(1, dt * 8);
       r.ringMat.opacity += ((r.hl ? 1 : 0) - r.ringMat.opacity) * Math.min(1, dt * 8);
       r.halo.material.opacity += ((r.hl ? 0.28 + Math.sin(T * 5) * 0.12 : 0) - r.halo.material.opacity) * Math.min(1, dt * 8);
+    });
+    // Caselle Brindisi: il calice galleggia, e quando sono a portata di dadi pulsano
+    if (this.spotMat) this.spotMat.emissiveIntensity = 0.4 + Math.sin(T * 3) * 0.15;
+    Object.values(this.spots).forEach((sp2) => {
+      const up = sp2.hl ? 1 : 0;
+      sp2.icon.position.y = 1.15 + Math.sin(T * 2 + sp2.ph) * 0.14 + up * Math.abs(Math.sin(T * 5 + sp2.ph)) * 0.5;
+      sp2.icon.scale.setScalar(0.95 + up * 0.75);
+      sp2.ring.material.opacity += (up - sp2.ring.material.opacity) * Math.min(1, dt * 8);
+      sp2.ring.scale.setScalar(1 + Math.sin(T * 5 + sp2.ph) * 0.12);
     });
     // pedine
     const camP = this.camera.position;

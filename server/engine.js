@@ -1,9 +1,9 @@
 // Motore di gioco: regole pure, senza rete e senza timer.
 // Il server (index.js) guarda `state.wait` per sapere quando richiamare tick() o timeout().
-import { CHARACTERS, EVENTS, levelById, shortestPaths, clockFor } from '../public/shared/content.js';
+import { CHARACTERS, EVENTS, levelById, boardOf, reachFrom, clockFor } from '../public/shared/content.js';
 
 export const MS = {
-  intro: 60000, skipped: 2800, clue: 5200, roll: 30000, rolled: 2800, event: 4800,
+  intro: 60000, skipped: 2800, clue: 5200, roll: 30000, rolled: 3000, event: 8000,
   eventTarget: 25000, eventResult: 4200, move: 40000, moving: 1500, movingPerStep: 350,
   suggest: 75000, suggesting: 4600, disprove: 25000, disproved: 5200, wrap: 25000,
   accusing: 6500, accuseFail: 5500, midnight: 60000,
@@ -54,7 +54,7 @@ export function createGame(levelId, lobbyPlayers, rng = Math.random) {
   const per = Math.floor(deck.length / lobbyPlayers.length);
   const startRooms = shuffle(level.rooms.map((r) => r.id), rng);
   const players = lobbyPlayers.map((p) => ({
-    id: p.id, name: p.name, charId: p.charId, room: null, hand: [], seen: {}, out: false, skip: 0,
+    id: p.id, name: p.name, charId: p.charId, room: null, cell: null, hand: [], seen: {}, out: false, skip: 0,
   }));
   order.forEach((pid, i) => {
     const p = players.find((x) => x.id === pid);
@@ -100,7 +100,7 @@ function beginTurn(s) {
   while (active(s).out && guard++ < s.order.length) advanceIndex(s);
   if (s.round > s.maxRounds) return startMidnight(s);
   const p = active(s);
-  s.cur = { pid: p.id, roll: null, reach: [], event: null, hyp: null, hypCount: 0, bis: 0, from: null, path: null };
+  s.cur = { pid: p.id, roll: null, dice: null, reach: [], spots: [], event: null, hyp: null, hypCount: 0, bis: 0, from: null, path: null };
 
   const level = lvl(s);
   if (s.newRound) {
@@ -146,15 +146,18 @@ function revealPublic(s) {
   return card;
 }
 
+const posOf = (p) => (p.room ? { room: p.room } : { cell: p.cell });
+
+/** Dove può arrivare il giocatore di turno: stanze entro il lancio e Caselle Brindisi raggiungibili. */
 function toMove(s) {
   const p = active(s);
-  const paths = shortestPaths(lvl(s), p.room);
-  const all = lvl(s).rooms.map((r) => r.id).filter((id) => id !== p.room);
-  s.cur.reach = s.cur.fly ? all : all.filter((id) => paths[id].cost <= s.cur.roll);
-  if (!s.cur.reach.length) {
-    // Regola di cortesia: si arriva sempre almeno al luogo più vicino.
-    const min = Math.min(...all.map((id) => paths[id].cost));
-    s.cur.reach = all.filter((id) => paths[id].cost === min);
+  const level = lvl(s);
+  const others = level.rooms.map((r) => r.id).filter((id) => id !== p.room);
+  if (s.cur.fly) { s.cur.reach = others; s.cur.spots = []; }
+  else {
+    const r = reachFrom(level, posOf(p));
+    s.cur.reach = others.filter((id) => r.rooms[id].cost <= s.cur.roll);
+    s.cur.spots = Object.keys(r.spots).filter((k) => r.spots[k].cost <= s.cur.roll);
   }
   setPhase(s, 'move', awaitFor(MS.move, [p.id]));
 }
@@ -163,26 +166,48 @@ function toSuggest(s) {
   setPhase(s, 'suggest', awaitFor(MS.suggest, [s.cur.pid]));
 }
 
+/** Fine turno senza ipotesi (si è rimasti in corridoio): si può solo passare o accusare. */
+function toWrap(s) {
+  setPhase(s, 'wrap', awaitFor(MS.wrap, [s.cur.pid]));
+}
+
+/** Dopo una Carta Brindisi: chi è stato portato in una stanza ci fa l'ipotesi, gli altri chiudono il turno. */
+function afterEvent(s) {
+  if (s.cur.thenSuggest && active(s).room) { s.cur.thenSuggest = false; return toSuggest(s); }
+  return toWrap(s);
+}
+
 function applyEvent(s) {
   const p = active(s);
   const ev = s.cur.event;
+  const result = () => setPhase(s, 'event_result', tickIn(MS.eventResult));
   if (ev === 'slitta') { s.cur.fly = true; return toMove(s); }
-  if (ev === 'bis') { s.cur.bis = 1; return toMove(s); }
+  if (ev === 'bis') { s.cur.again = true; return setPhase(s, 'roll', awaitFor(MS.roll, [p.id])); }
   if (ev === 'regalo') {
     const card = revealPublic(s);
-    if (!card) { s.cur.fly = true; return toMove(s); }
+    if (!card) return toWrap(s);
     s.cur.clueCard = card;
-    return setPhase(s, 'event_result', tickIn(MS.eventResult));
+    return result();
+  }
+  if (ev === 'soffiata') {
+    // un indizio solo per chi ha pescato: una carta altrui che non ha ancora visto
+    const pool = [];
+    s.players.forEach((o) => { if (o.id !== p.id) o.hand.forEach((c) => { if (!p.seen[c]) pool.push({ from: o.id, card: c }); }); });
+    if (!pool.length) return toWrap(s);
+    const x = pick(pool, s.rng);
+    p.seen[x.card] = x.from;
+    s.cur.peek = x;
+    return result();
   }
   if (ev === 'vischio') {
     const targets = s.players.filter((x) => x.id !== p.id && x.hand.length).map((x) => x.id);
-    if (!targets.length) return toMove(s);
+    if (!targets.length) return toWrap(s);
     s.cur.targets = targets;
     return setPhase(s, 'event_target', awaitFor(MS.eventTarget, [p.id]));
   }
   if (ev === 'scambio') {
     const others = s.players.filter((x) => x.id !== p.id && x.hand.length);
-    if (!others.length || !p.hand.length) return toMove(s);
+    if (!others.length || !p.hand.length) return toWrap(s);
     const o = pick(others, s.rng);
     const gave = pick(p.hand, s.rng);
     const got = pick(o.hand, s.rng);
@@ -191,9 +216,35 @@ function applyEvent(s) {
     p.seen[got] = 'mine'; p.seen[gave] = o.id;
     o.seen[gave] = 'mine'; o.seen[got] = p.id;
     s.cur.swap = { a: p.id, b: o.id, gave, got };
-    return setPhase(s, 'event_result', tickIn(MS.eventResult));
+    return result();
   }
-  toMove(s);
+  if (ev === 'figuraccia') {
+    // una carta della propria mano finisce sotto gli occhi di tutti
+    const pool = p.hand.filter((c) => !s.publicCards.includes(c));
+    if (!pool.length) return toWrap(s);
+    const card = pick(pool, s.rng);
+    s.publicCards.push(card);
+    s.players.forEach((x) => { if (!x.seen[card]) x.seen[card] = 'public'; });
+    s.cur.clueCard = card;
+    return result();
+  }
+  if (ev === 'ghiaccio') {
+    // si torna da dove si era partiti
+    const from = s.cur.from || {};
+    if (!from.room && !from.cell) return toWrap(s);
+    p.room = from.room || null; p.cell = from.room ? null : from.cell;
+    s.cur.back = true;
+    return result();
+  }
+  if (ev === 'trenino') {
+    const from = s.cur.from || {};
+    const rooms = lvl(s).rooms.map((r) => r.id).filter((id) => id !== from.room);
+    p.room = pick(rooms, s.rng); p.cell = null;
+    s.cur.warp = p.room; s.cur.thenSuggest = true;
+    return result();
+  }
+  if (ev === 'abbiocco') { p.skip += 1; s.cur.nap = true; return result(); }
+  toWrap(s);
 }
 
 function doPeek(s, targetId) {
@@ -268,17 +319,21 @@ export function tick(s) {
   switch (s.phase) {
     case 'clue': return afterClue(s);
     case 'skipped': return nextTurn(s);
-    case 'rolled': {
-      const level = lvl(s);
-      if (s.cur.roll === 6 && level.events.length) {
+    case 'rolled': return toMove(s);
+    case 'event': return applyEvent(s);
+    case 'event_result': return afterEvent(s);
+    case 'moving': {
+      const p = active(s);
+      if (p.room) return toSuggest(s);
+      // fermo in corridoio: su una Casella Brindisi si gira una carta, altrimenti niente ipotesi
+      const level = lvl(s); const b = boardOf(level);
+      if (level.events.length && b.spots.includes(b.key(p.cell[0], p.cell[1]))) {
         s.cur.event = pick(level.events, s.rng);
+        s.cur.peek = null; s.cur.swap = null; s.cur.clueCard = null; s.cur.back = false; s.cur.warp = null; s.cur.nap = false;
         return setPhase(s, 'event', tickIn(MS.event));
       }
-      return toMove(s);
+      return toWrap(s);
     }
-    case 'event': return applyEvent(s);
-    case 'event_result': return toMove(s);
-    case 'moving': return toSuggest(s);
     case 'suggesting':
       if (s.cur.responders.some((r) => !r.card)) {
         return setPhase(s, 'disprove', awaitFor(MS.disprove, s.cur.responders.filter((r) => !r.card).map((r) => r.pid)));
@@ -286,7 +341,7 @@ export function tick(s) {
       return resolveDisprove(s);
     case 'disproved':
       if (s.cur.bis > 0) { s.cur.bis--; s.cur.second = true; return toSuggest(s); }
-      return setPhase(s, 'wrap', awaitFor(MS.wrap, [s.cur.pid]));
+      return toWrap(s);
     case 'accusing': {
       const p = active(s);
       if (s.cur.accOk) return endGame(s, [p.id], 'accusation');
@@ -307,7 +362,15 @@ export function timeout(s) {
     case 'intro': return beginTurn(s);
     case 'roll': return action(s, pid, { type: 'roll' });
     case 'event_target': return doPeek(s, pick(s.cur.targets, s.rng));
-    case 'move': return action(s, pid, { type: 'move', room: active(s).room });
+    case 'move': {
+      // chi non sceglie resta dov'è; se è in corridoio va verso la stanza più vicina
+      const p = active(s);
+      if (p.room) return action(s, pid, { type: 'move', room: p.room });
+      if (s.cur.reach.length) return action(s, pid, { type: 'move', room: s.cur.reach[0] });
+      const r = reachFrom(lvl(s), posOf(p)).rooms;
+      const near = Object.keys(r).sort((a, b) => r[a].cost - r[b].cost)[0];
+      return action(s, pid, { type: 'move', room: near });
+    }
     case 'suggest': return action(s, pid, { type: 'pass' });
     case 'disprove': return resolveDisprove(s);
     case 'wrap': return action(s, pid, { type: 'end' });
@@ -330,7 +393,8 @@ export function action(s, pid, a) {
       return null;
     case 'roll':
       if (s.phase !== 'roll' || !mine) return 'Non è il tuo turno';
-      cur.roll = 1 + Math.floor(s.rng() * 6);
+      cur.dice = [1 + Math.floor(s.rng() * 6), 1 + Math.floor(s.rng() * 6)];
+      cur.roll = cur.dice[0] + cur.dice[1];
       setPhase(s, 'rolled', tickIn(MS.rolled));
       return null;
     case 'target':
@@ -340,12 +404,29 @@ export function action(s, pid, a) {
       return null;
     case 'move': {
       if (s.phase !== 'move' || !mine) return 'Non è il tuo turno';
-      if (a.room === p.room) { toSuggest(s); return null; }
-      if (!cur.reach.includes(a.room)) return 'Luogo troppo lontano';
-      const path = cur.fly ? [p.room, a.room] : shortestPaths(lvl(s), p.room)[a.room].path;
-      cur.from = p.room; cur.path = path; cur.flew = !!cur.fly;
-      p.room = a.room;
-      setPhase(s, 'moving', tickIn(MS.moving + MS.movingPerStep * path.length));
+      if (a.room && a.room === p.room) { toSuggest(s); return null; }
+      const level = lvl(s);
+      const r = reachFrom(level, posOf(p));
+      let cells; let room = null; let secret = false;
+      if (a.spot) {
+        // fermarsi apposta su una Casella Brindisi
+        if (!cur.spots.includes(a.spot)) return 'Casella troppo lontana';
+        cells = r.spots[a.spot].path;
+      } else {
+        const t = r.rooms[a.room];
+        if (!t) return 'Luogo sconosciuto';
+        if (cur.fly) { cells = []; room = a.room; }
+        else if (t.cost <= cur.roll) { cells = t.path; room = a.room; secret = t.secret; }
+        else {
+          // troppo lontano: ci si avvicina di tante caselle quanti sono i passi
+          cells = t.path.slice(0, cur.roll);
+          if (!cells.length) return 'Luogo troppo lontano';
+        }
+      }
+      cur.from = { room: p.room, cell: p.cell };
+      p.room = room; p.cell = room ? null : cells[cells.length - 1];
+      cur.path = { cells, room, secret }; cur.flew = !!cur.fly; cur.fly = false;
+      setPhase(s, 'moving', tickIn(MS.moving + MS.movingPerStep * (cells.length + 1)));
       return null;
     }
     case 'suggest':
@@ -404,7 +485,8 @@ export function forceSkip(s) {
 export function publicView(s) {
   const c = s.cur || {};
   const cur = {
-    pid: c.pid, roll: c.roll, reach: c.reach, event: c.event, from: c.from, path: c.path, flew: c.flew,
+    pid: c.pid, roll: c.roll, dice: c.dice, reach: c.reach, spots: c.spots, fly: !!c.fly, again: !!c.again, event: c.event, from: c.from, path: c.path, flew: c.flew,
+    back: !!c.back, warp: c.warp || null, nap: !!c.nap,
     hyp: c.hyp, second: !!c.second, bis: c.bis,
     passes: c.passes, responders: (c.responders || []).map((r) => ({ pid: r.pid, done: !!r.card })),
     shownFrom: c.shown ? c.shown.map((x) => x.from) : null,
@@ -417,7 +499,7 @@ export function publicView(s) {
     gid: s.gid, phase: s.phase, phaseId: s.phaseId, seq: s.seq, levelId: s.levelId,
     round: s.round, maxRounds: s.maxRounds, clock: clockFor(s.round, s.maxRounds),
     suspects: s.suspects, order: s.order, turnPid: c.pid || null,
-    players: s.players.map((p) => ({ id: p.id, name: p.name, charId: p.charId, room: p.room, cards: p.hand.length, out: p.out, skip: p.skip })),
+    players: s.players.map((p) => ({ id: p.id, name: p.name, charId: p.charId, room: p.room, cell: p.cell, cards: p.hand.length, out: p.out, skip: p.skip })),
     publicCards: s.publicCards, cur,
     finalsDone: Object.keys(s.finals),
     end: s.end,

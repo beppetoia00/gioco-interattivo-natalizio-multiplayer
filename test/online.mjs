@@ -57,7 +57,15 @@ async function botStep(bot) {
   let a = null;
   if (g.phase === 'roll' && mine) a = { type: 'roll' };
   else if (g.phase === 'event_target' && mine) a = { type: 'target', pid: pick(g.cur.targets) };
-  else if (g.phase === 'move' && mine) a = { type: 'move', room: pick(g.cur.reach) };
+  else if (g.phase === 'move' && mine) {
+    // entra in una stanza a portata, ogni tanto tenta una Casella Brindisi, altrimenti si avvicina a una stanza lontana
+    const here = g.players.find((p) => p.id === S.me.id).room;
+    const others = level.rooms.map((r) => r.id).filter((id) => id !== here);
+    if (!others.includes(bot.goal)) bot.goal = pick(others);
+    if (g.cur.spots.length && Math.random() < 0.35) a = { type: 'move', spot: pick(g.cur.spots) };
+    else if (g.cur.reach.length) { a = { type: 'move', room: pick(g.cur.reach) }; bot.goal = null; }
+    else a = { type: 'move', room: bot.goal };
+  }
   else if (g.phase === 'suggest' && mine) a = sureAll ? accuse : { type: 'suggest', who: pick(u.who), what: pick(u.what) };
   else if (g.phase === 'disprove' && S.me.toShow) a = { type: 'show', card: pick(S.me.toShow) };
   else if (g.phase === 'wrap' && mine) a = sureAll || rush ? accuse : { type: 'end' };
