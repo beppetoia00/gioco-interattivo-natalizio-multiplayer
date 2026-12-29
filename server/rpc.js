@@ -18,7 +18,7 @@ export async function rpc(body, store, now = Date.now()) {
   const code = cleanCode(req.code);
   const poll = !req.m || ['tv', 'hello', 'ping'].includes(req.m.t);
 
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     let room; let tag; let before;
     let found = code ? await store.load(code, poll && attempt === 0) : null;
     if (code && !found) { await new Promise((r) => setTimeout(r, 250)); found = await store.load(code); } // seconda occhiata prima di darla per persa

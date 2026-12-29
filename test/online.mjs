@@ -16,7 +16,16 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const stats = { calls: 0, same: 0, busy: 0, ms: 0, max: 0, errs: [] };
 
+// Come il telefono vero: se il server risponde "occupato" a un comando, si riprova dopo un attimo.
 async function call(who, m) {
+  for (let i = 0; ; i++) {
+    const out = await callOnce(who, m);
+    if (out.t !== 'busy' || !m || i >= 40) return out;
+    await sleep(250);
+  }
+}
+
+async function callOnce(who, m) {
   const t0 = Date.now();
   const res = await fetch(`${BASE}/api/rpc`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
