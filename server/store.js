@@ -32,6 +32,8 @@ export async function blobStore() {
   const cache = new Map(); // code -> { text, tag, at }
   const FRESH_MS = 350; // i sondaggi ravvicinati sulla stessa istanza riusano l'ultima lettura
   const remember = (code, text, tag) => { cache.set(code, { text, tag, at: Date.now() }); if (cache.size > 200) cache.delete(cache.keys().next().value); };
+  const inst = Math.random().toString(36).slice(2, 6);
+  const dbg = (...a) => { if (process.env.GDM_DEBUG !== '0') console.log('[store', inst + ']', ...a); };
   const isConflict = (e) => e instanceof BlobPreconditionFailedError || /precondition|already exists|412|409/i.test(String(e && e.message));
 
   return {
@@ -39,11 +41,12 @@ export async function blobStore() {
     /** quick = true per i semplici sondaggi: accetta una lettura vecchia di pochi decimi di secondo. */
     async load(code, quick = false) {
       const c = cache.get(code);
-      if (quick && c && Date.now() - c.at < FRESH_MS) return { text: c.text, tag: c.tag };
+      if (quick && c && Date.now() - c.at < FRESH_MS) { dbg('load quick', code, c.tag); return { text: c.text, tag: c.tag }; }
       const res = await get(path(code), { access: 'private', useCache: false, ifNoneMatch: c ? c.tag : undefined });
-      if (!res) { cache.delete(code); return null; }
-      if (res.statusCode === 304 && c) { c.at = Date.now(); return { text: c.text, tag: c.tag }; }
+      if (!res) { cache.delete(code); dbg('load 404', code); return null; }
+      if (res.statusCode === 304 && c) { c.at = Date.now(); dbg('load 304', code, c.tag, res.blob.etag); return { text: c.text, tag: c.tag }; }
       const text = await new Response(res.stream).text();
+      dbg('load 200', code, 'inm', c && c.tag, 'etag', res.blob.etag, 'len', text.length, 'enc', res.headers.get('content-encoding'), 'v', (text.match(/"v":(\d+)/) || [])[1]);
       remember(code, text, res.blob.etag);
       return { text, tag: res.blob.etag };
     },
@@ -56,8 +59,9 @@ export async function blobStore() {
     async save(code, text, tag) {
       try {
         const r = await put(path(code), text, { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: tag });
+        dbg('save ok', code, 'ifMatch', tag, 'new', r.etag);
         remember(code, text, r.etag); return r.etag;
-      } catch (e) { cache.delete(code); if (isConflict(e)) throw new Conflict('cambiata'); throw e; }
+      } catch (e) { cache.delete(code); dbg('save KO', code, 'ifMatch', tag, e && e.name, e && e.message); if (isConflict(e)) throw new Conflict('cambiata'); throw e; }
     },
   };
 }
