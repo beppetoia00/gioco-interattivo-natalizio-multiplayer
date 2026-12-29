@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it" class="tv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giallo di Mezzanotte — Tabellone</title>
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/tv.css">
+</head>
+<body>
+  <div id="bg"></div>
+  <canvas id="c3d"></canvas>
+
+  <div id="hud" hidden>
+    <div id="brand">
+      <div class="brand-title">Giallo di Mezzanotte</div>
+      <div id="lvl"></div>
+    </div>
+    <div id="clock">
+      <div id="clock-time">23:00</div>
+      <div id="clock-round"></div>
+    </div>
+    <div id="rejoin">
+      <img id="qr-mini" alt="">
+      <div><small>Rientra con il codice</small><b id="code-mini"></b></div>
+    </div>
+    <div id="players"></div>
+    <div id="public"><h3>Indizi pubblici</h3><div id="public-cards"></div><p id="public-empty">Nessuno, per ora.</p></div>
+    <div id="banner"><div id="banner-text"></div><div id="timer"><i></i></div></div>
+  </div>
+
+  <div id="stage"></div>
+  <div id="lobby" hidden></div>
+  <div id="intro" hidden></div>
+  <div id="end" hidden></div>
+  <div id="offline" hidden>Connessione persa… riprovo</div>
+  <button id="audio" type="button">🔊 Tocca per attivare l'audio</button>
+  <div id="keys">F schermo intero · M muto · S salta turno</div>
+
+  <script type="module" src="/tv.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap');
+
+:root {
+  --night: #0b1020;
+  --night2: #141b34;
+  --gold: #ffc857;
+  --red: #e63946;
+  --green: #2fbf71;
+  --snow: #f4f8ff;
+  --ink: #0b1020;
+  --display: 'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+  --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--night); color: var(--snow); font-family: var(--body); }
+button { font-family: inherit; }
+
+/* ---------- Avatar ---------- */
+.avatar {
+  --s: 3em; width: var(--s); height: var(--s); border-radius: 50%; flex: none; background: var(--c);
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 60%, #000));
+  border: .16em solid #fff; box-shadow: 0 .15em .5em rgba(0, 0, 0, .45);
+  display: grid; place-items: center; overflow: hidden; position: relative;
+}
+.avatar span { font-size: calc(var(--s) * .52); line-height: 1; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+/* ---------- Carte ---------- */
+.card { --w: 9em; width: var(--w); aspect-ratio: 2 / 3; perspective: 60em; flex: none; }
+.card-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .8, .2, 1.1); }
+.card.flipped .card-in { transform: rotateY(180deg); }
+.card-front, .card-back {
+  position: absolute; inset: 0; border-radius: calc(var(--w) * .08); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .5); overflow: hidden;
+}
+.card-front {
+  background: linear-gradient(170deg, #fffdf6, #f3ead6); color: var(--ink);
+  border: calc(var(--w) * .035) solid var(--c, #888); display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--w) * .05) calc(var(--w) * .04) calc(var(--w) * .04);
+}
+.card-label {
+  font-family: var(--display); font-size: calc(var(--w) * .085); letter-spacing: .08em; text-transform: uppercase;
+  color: #fff; background: var(--c, #888); padding: .15em .8em; border-radius: 99em;
+}
+.card-art {
+  flex: 1; width: 100%; display: grid; place-items: center; margin: calc(var(--w) * .04) 0; border-radius: calc(var(--w) * .05); background: #efe3c8;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c, #888) 22%, #fff), color-mix(in srgb, var(--c, #888) 45%, #fff)); min-height: 0; overflow: hidden;
+}
+.card-art span { font-size: calc(var(--w) * .46); line-height: 1; filter: drop-shadow(0 .06em .08em rgba(0, 0, 0, .3)); }
+.card-art img { width: 100%; height: 100%; object-fit: contain; }
+.card.k-r .card-art.has-img img { object-fit: cover; }
+.card-name { font-family: var(--display); font-size: calc(var(--w) * .105); line-height: 1.05; text-align: center; min-height: 2.1em; display: grid; place-items: center; }
+.card-back {
+  transform: rotateY(180deg); background-color: #16224a; background-size: cover; background-position: center;
+  background-image: radial-gradient(circle at 50% 50%, rgba(255, 200, 87, .25) 0 22%, transparent 23%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .06) 0 6px, transparent 6px 14px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .06) 0 6px, transparent 6px 14px);
+  border: calc(var(--w) * .035) solid var(--gold); display: grid; place-items: center;
+}
+.card-back span { font-family: var(--display); font-size: calc(var(--w) * .5); color: var(--gold); text-shadow: 0 .05em .2em rgba(0, 0, 0, .6); }

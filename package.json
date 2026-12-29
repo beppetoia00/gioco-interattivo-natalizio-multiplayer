@@ -1,0 +1,23 @@
+{
+  "name": "giallo-di-mezzanotte",
+  "version": "1.0.0",
+  "description": "Party game investigativo di Natale e Capodanno: tabellone 3D sulla TV, telefoni come telecomandi",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "build": "node scripts/build.mjs",
+    "sim": "node test/sim.js",
+    "test:online": "node test/online.mjs",
+    "test:shots": "node test/shots.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "qrcode": "^1.5.4",
+    "three": "^0.188.0"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
