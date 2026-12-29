@@ -267,7 +267,7 @@ export class Board3D {
   buildRoom(room, i, xz, th, std) {
     const g = new THREE.Group(); g.position.set(xz.x, 0, xz.z);
     const W = ROOM_W; const D = ROOM_D;
-    const floorTex = canvasTex(768, 512, (c) => this.drawFloor(c, room, i, th, null));
+    const floorTex = canvasTex(1152, 768, (c) => this.drawFloor(c, room, i, th, null));
     const url = asset(`rooms/${room.id}`);
     if (url) loadImg(url).then((img) => { if (img) { this.drawFloor(floorTex.image.getContext('2d'), room, i, th, img); floorTex.needsUpdate = true; } });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.3, D - 0.3), std(0xffffff, { map: floorTex, roughness: 0.85 }));
@@ -301,8 +301,9 @@ export class Board3D {
 
   /** Pavimento della stanza: la tua illustrazione vista dall'alto, oppure un segnaposto disegnato dal codice. */
   drawFloor(c, room, i, th, img) {
-    const w = 768; const hgt = 512;
-    if (img) { const s = Math.max(w / img.width, hgt / img.height); c.drawImage(img, (w - img.width * s) / 2, (hgt - img.height * s) / 2, img.width * s, img.height * s); return; }
+    const cw = c.canvas.width; const ch = c.canvas.height;
+    if (img) { const s = Math.max(cw / img.width, ch / img.height); c.drawImage(img, (cw - img.width * s) / 2, (ch - img.height * s) / 2, img.width * s, img.height * s); return; }
+    const w = 768; const hgt = 512; c.save(); c.scale(cw / w, ch / hgt);
     const pal = { baita: ['#c89a66', '#b98452', '#d4a877', '#a8744a'], villa: ['#5b4a8f', '#7a3f6b', '#3f5a8f', '#8f6a3f'], polo: ['#ffe3e3', '#dff5ec', '#e2ecff', '#fff3d6'] }[this.level.theme];
     c.fillStyle = pal[i % pal.length]; c.fillRect(0, 0, w, hgt);
     c.strokeStyle = 'rgba(0,0,0,.13)'; c.lineWidth = 3;
@@ -313,6 +314,7 @@ export class Board3D {
     c.lineWidth = 8; c.strokeStyle = 'rgba(255,255,255,.4)'; c.stroke();
     c.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.globalAlpha = 0.92; c.fillText(room.emoji, w / 2, 128); c.globalAlpha = 1;
+    c.restore();
   }
 
   signTex(room) {

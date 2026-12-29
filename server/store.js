@@ -33,7 +33,9 @@ export async function blobStore() {
   const FRESH_MS = 350; // i sondaggi ravvicinati sulla stessa istanza riusano l'ultima lettura
   const remember = (code, text, tag) => { cache.set(code, { text, tag, at: Date.now() }); if (cache.size > 200) cache.delete(cache.keys().next().value); };
   const inst = Math.random().toString(36).slice(2, 6);
-  const dbg = (...a) => { if (process.env.GDM_DEBUG !== '0') console.log('[store', inst + ']', ...a); };
+  const dbg = (...a) => { if (process.env.GDM_DEBUG === '1') console.log('[store', inst + ']', ...a); };
+  // In lettura l'etichetta può arrivare in forma "debole" (W/"..."), ma il salvataggio accetta solo quella piena.
+  const strong = (t) => String(t || '').replace(/^W\//, '');
   const isConflict = (e) => e instanceof BlobPreconditionFailedError || /precondition|already exists|412|409/i.test(String(e && e.message));
 
   return {
@@ -47,20 +49,22 @@ export async function blobStore() {
       if (res.statusCode === 304 && c) { c.at = Date.now(); dbg('load 304', code, c.tag, res.blob.etag); return { text: c.text, tag: c.tag }; }
       const text = await new Response(res.stream).text();
       dbg('load 200', code, 'inm', c && c.tag, 'etag', res.blob.etag, 'len', text.length, 'enc', res.headers.get('content-encoding'), 'v', (text.match(/"v":(\d+)/) || [])[1]);
-      remember(code, text, res.blob.etag);
-      return { text, tag: res.blob.etag };
+      const tag = strong(res.blob.etag);
+      remember(code, text, tag);
+      return { text, tag };
     },
     async create(code, text) {
       try {
         const r = await put(path(code), text, { access: 'private', contentType: 'application/json', addRandomSuffix: false });
-        remember(code, text, r.etag); return r.etag;
+        const tag = strong(r.etag); remember(code, text, tag); return tag;
       } catch (e) { if (isConflict(e)) throw new Conflict('esiste'); throw e; }
     },
     async save(code, text, tag) {
       try {
-        const r = await put(path(code), text, { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: tag });
-        dbg('save ok', code, 'ifMatch', tag, 'new', r.etag);
-        remember(code, text, r.etag); return r.etag;
+        const r = await put(path(code), text, { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: strong(tag) });
+        const next = strong(r.etag);
+        dbg('save ok', code, 'ifMatch', tag, 'new', next);
+        remember(code, text, next); return next;
       } catch (e) { cache.delete(code); dbg('save KO', code, 'ifMatch', tag, e && e.name, e && e.message); if (isConflict(e)) throw new Conflict('cambiata'); throw e; }
     },
   };
