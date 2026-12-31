@@ -32,6 +32,30 @@ export const CHARACTERS = [
     confession: '«Mi serviva per un video, porca puttana. Link in bio per le scuse ufficiali, e mettete like, pezzenti di merda, che l\'engagement fa cagare.»',
   },
   {
+    id: 'cristal', name: 'Cristal', role: 'Sguardo da Passerella', emoji: '🍷', color: '#00c2ff',
+    tagline: '«Non rido perché segna il viso, cazzo. E perché voi non fate ridere manco per sbaglio.»',
+    bio: 'Di mestiere sfila e posa. Nero addosso dalla testa ai piedi come al funerale della simpatia, calice di rosso in mano in ogni foto e uno sguardo che ti fa sentire un povero stronzo senza bisogno di aprire bocca. Non sorride dal 2019 e ci mette tre ore di trucco per sembrare senza trucco. Porta il nome di uno champagne da trecento euro ma beve rosso, e ti fissa come se quell\'uva l\'avessi pestata tu coi piedi sporchi, cazzo.',
+    confession: '«Sì, c\'entro io. E no, non mi pento: pentirsi fa venire le rughe, porca troia. Adesso versatemi da bere e levatevi dal mio lato buono, pezzenti.»',
+  },
+  {
+    id: 'gabriel', name: 'Gabriel', role: 'Posa da Copertina', emoji: '📸', color: '#5b6cff',
+    tagline: '«Aspetta, non parlarmi: sto facendo la faccia da shooting. No, non sono triste, cazzo, sono editoriale.»',
+    bio: 'Di mestiere posa: lo pagano per quella faccia da cazzo annoiata, e la porta gratis anche al cenone. Guancia sulla mano, sguardo da funerale e smanicato firmato pure con meno cinque fuori: sembra la pubblicità di un profumo che puzza di noia. Per passarti il sale ci mette tre pose e un cambio luce. Ha un serpente tatuato sul braccio che in confronto ha più voglia di vivere e più espressioni facciali. Porta il nome di un arcangelo, ma l\'unica annunciazione che fa è "raga, arrivo tra cinque minuti", due ore prima di arrivare.',
+    confession: '«Sì, c\'entro io. E pure mentre lo facevo venivo meglio in foto di tutti voi cessi messi insieme, porca troia. Adesso spostatevi dalla luce, coglioni.»',
+  },
+  {
+    id: 'antonello', name: 'Antonello', role: 'Lo Chef', emoji: '🍳', color: '#7ed321',
+    tagline: '«Chi cazzo ha scotto la pasta? Fuori dalla mia cucina, bestie, prima che vi impiatti.»',
+    bio: 'Chef. Impiatta tre piselli con la pinzetta, ci striscia sotto una virgola di salsa e la chiama "esperienza", poi ti presenta un conto che pare una rapina. In cucina urla come un sergente con le emorroidi, a casa mangia tonno dalla scatoletta in piedi davanti al frigo. Assaggia il ragù della nonna e scuote la testa, lo stronzo. Ha perso più capelli che stelle Michelin, e di stelle non ne ha mai vista mezza, cazzo.',
+    confession: '«Sì, chef. Sono stato io, ed era pure cotto alla perfezione, porca troia. Voi non distinguete un soffritto da una scoreggia: zitti e mangiate, capre.»',
+  },
+  {
+    id: 'andrea', name: 'Andrea', role: 'L\'Osteopata', emoji: '🦴', color: '#1abc9c',
+    tagline: '«Rilassati, è tutta postura.» (CRAC.) «Fanno ottanta euro, e sei ancora storto di merda.»',
+    bio: 'Osteopata. Ti guarda camminare tre secondi e ha già deciso che hai il bacino storto, la cervicale da buttare e ottanta euro di troppo nel portafoglio. Scrocchia il collo alla gente senza chiedere il permesso, pure in fila al buffet, e ogni tuo problema, dal mal di schiena al divorzio, "parte dal diaframma, cazzo". Ha le mani gelate, il ciuffo più gonfio dell\'agenda e ti rivede sempre "tra dieci giorni", finché campi o finché paghi.',
+    confession: '«Sì, sono stato io. Ma era tutto bloccato, cazzo: ho solo dato una sbloccata. Rivediamoci tra dieci giorni, sono altri ottanta euro, catorci di merda.»',
+  },
+  {
     id: 'nonna', name: 'Nonna Assunta', role: 'La Regina del Cenone', emoji: '👵', color: '#9b59b6',
     tagline: '«Hai mangiato? Mangia, che sembri un morto di fame. E pure brutto come la merda.»',
     bio: 'Cucina per quaranta anche se siete in dieci, e chi avanza qualcosa esce dal testamento a calci in culo. Ha seppellito due mariti e nessuno ha mai chiesto cosa cazzo ci fosse nel ragù. Vi vuole bene a tutti uguale, cioè un cazzo, e ha già deciso chi di voi non merita di arrivare alla Befana. Il servizio buono? "Lo userete al mio funerale, stronzi ingrati".',
@@ -42,30 +66,6 @@ export const CHARACTERS = [
     tagline: '«Sono legali. Più o meno. Fatti i cazzi tuoi, testa di minchia.»',
     bio: 'Arriva col bagagliaio pieno di botti comprati "da un amico" che nel frattempo è latitante. Gli restano otto dita, un occhio e mezzo, zero punti sulla patente e ancora meno cervello. Al pronto soccorso ha la tessera fedeltà, al bar un conto aperto dal 1998, e a ogni Capodanno la famiglia fa il toto-amputazione sperando nel colpo grosso, cazzo.',
     confession: '«Volevo solo fare il botto, porca troia. L\'ultima volta ci ho rimesso un mignolo, stavolta la fedina penale. Tanto il dito medio per voi stronzi ce l\'ho ancora.»',
-  },
-  {
-    id: 'dj', name: 'DJ Panettone', role: 'Il Vocalist', emoji: '🎧', color: '#00c2ff',
-    tagline: '«Su le mani, branco di morti di sonno del cazzo!»',
-    bio: 'Fa il conto alla rovescia alle 23:41 "per provare l\'impianto", il coglione. Mette il trenino anche se nessuno l\'ha chiesto, soprattutto se nessuno l\'ha chiesto. Suonava ai matrimoni: sono finiti tutti in divorzio, uno direttamente in questura. Ha quarantasei anni, vive con la madre, si fa chiamare "maestro" e l\'unica cosa che fa ballare è la sua pancia di merda.',
-    confession: '«Mi serviva il drop perfetto, e il drop richiede sacrifici, cazzo. Su le mani, teste di minchia!»',
-  },
-  {
-    id: 'sharon', name: 'Cugina Sharon', role: 'Tornata da Londra', emoji: '💅', color: '#1abc9c',
-    tagline: '«A Londra è tutta un\'altra cosa. Qui fate cagare, poveri provinciali di merda.»',
-    bio: 'Vive a Londra da sei mesi in una stanza senza finestre da 1.400 sterline, che divide con la muffa e coi topi, e ha già dimenticato l\'italiano, la stronza. Dice "amazing" ogni tre parole, pulisce i cessi di un pub ma su LinkedIn è "Hospitality Manager". Torna solo a Natale, per farsi pagare il volo e disprezzarvi dal vivo con quella faccia da schiaffi.',
-    confession: '«It was, tipo, un momento di debolezza. Sorry not sorry: this country is a merda and you are all sfigati del cazzo.»',
-  },
-  {
-    id: 'elfo', name: 'Elfo Gennarino', role: 'Il Sindacalista', emoji: '🧝', color: '#7ed321',
-    tagline: '«Sciopero! E andate tutti affanculo, Babbo compreso, quel panzone di merda.»',
-    bio: 'Elfo di Babbo Natale in sciopero dal 2019. Rivendica tredicesima, quattordicesima e una pensione, visto che lavora in nero da trecento anni per quel panzone sfruttatore. Alto un metro, incazzato per tre, con un fegato che non arriva alla Befana. Ha un cartello per ogni occasione, compresi "Babbo Natale padrone di merda" e "La slitta ficcatevela nel culo".',
-    confession: '«È stata un\'azione sindacale, cazzo. Il comunicato esce domani, la mia liquidazione mai. E Babbo Natale può baciarmi il culo, quel bastardo.»',
-  },
-  {
-    id: 'vicino', name: 'Rag. Fumagalli', role: 'Il Vicino di Casa', emoji: '🧐', color: '#5d7fa3',
-    tagline: '«Faccio presente che sono le 21:30, cafoni maleducati del cazzo.»',
-    bio: 'Si lamenta del rumore dalle nove e mezza, però a mezzanotte è in prima fila al buffet a scroccare come un parassita. Tiene un registro dei decibel e delle fette di cotechino altrui. Vive solo dal 2003: la moglie è "andata a comprare le sigarette" e il condominio brinda ancora per lei. Quando crepa se ne accorgeranno dalla puzza, e ci sarà la fila per pisciargli sulla tomba.',
-    confession: '«A norma di regolamento condominiale, articolo 7, ero nel mio pieno diritto. E adesso abbassate quella cazzo di musica, drogati di merda.»',
   },
 ];
 

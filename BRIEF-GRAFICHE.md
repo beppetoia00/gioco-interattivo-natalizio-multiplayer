@@ -41,7 +41,7 @@ Rispondimi solo "ok" e aspetta i prossimi prompt.
 Formato: **quadrato 1024×1024, sfondo trasparente**, busto (dalla vita in su), testa grande, sguardo in camera.
 Nel gioco diventano il medaglione sopra la pedina 3D, la carta sospettato e l'avatar sul telefono.
 
-Per le **4 persone reali** allega la foto al messaggio insieme al prompt.
+Per le **8 persone reali** allega la foto al messaggio insieme al prompt. I prompt di Cristal, Gabriel, Antonello e Andrea sono in `BRIEF-PERSONAGGI-NUOVI.md`.
 
 ### `pow3r.png` — Pow3r, "Il Pro Player" (allega una sua foto)
 ```
@@ -71,26 +71,6 @@ Caricatura 3D nello stile della serie: nonna italiana bassa e robusta, capelli g
 ### `franco.png` — Zio Franco, "Il Petardaro"
 ```
 Caricatura 3D nello stile della serie: zio italiano sui cinquant'anni, baffi folti, pochi capelli, maglione rosso natalizio troppo stretto, sorriso furbo. Tiene un mazzo di fuochi d'artificio e petardi sotto il braccio e un accendino nell'altra mano, una guancia un po' annerita dal fumo. Busto, testa grande, sfondo trasparente, formato quadrato.
-```
-
-### `dj.png` — DJ Panettone, "Il Vocalist"
-```
-Caricatura 3D nello stile della serie: DJ vocalist da veglione, occhiali da sole specchiati anche di notte, giacca azzurra glitterata, una cuffia appoggiata su un orecchio, microfono in mano e l'altra mano alzata al cielo. In testa un cappello a forma di panettone. Busto, testa grande, espressione esaltata, sfondo trasparente, formato quadrato.
-```
-
-### `sharon.png` — Cugina Sharon, "Tornata da Londra"
-```
-Caricatura 3D nello stile della serie: ragazza alla moda appena tornata da Londra, cappotto verde acqua oversize, sciarpa tartan, unghie lunghissime, bicchiere di caffè da asporto in una mano, espressione snob e annoiata con un sopracciglio alzato. Un piccolo spillo con un autobus rosso a due piani sul bavero. Busto, testa grande, sfondo trasparente, formato quadrato.
-```
-
-### `elfo.png` — Elfo Gennarino, "Il Sindacalista"
-```
-Caricatura 3D nello stile della serie: elfo di Babbo Natale in sciopero, orecchie a punta, cappello verde con campanellino, gilet verde da lavoro, braccia conserte ed espressione imbronciata e battagliera. Tiene un piccolo cartello di protesta completamente vuoto (senza scritte) e un fischietto al collo. Busto, testa grande, sfondo trasparente, formato quadrato.
-```
-
-### `vicino.png` — Rag. Fumagalli, "Il Vicino di Casa"
-```
-Caricatura 3D nello stile della serie: vicino di casa pignolo sui sessant'anni, vestaglia grigio-azzurra sopra il pigiama, pantofole, occhiali sulla punta del naso, sguardo sospettoso. In una mano un taccuino dove annota tutto, nell'altra un piattino con una fetta di cotechino rubata dal buffet. Busto, testa grande, sfondo trasparente, formato quadrato.
 ```
 
 ---
@@ -261,7 +241,7 @@ Texture quadrata 1024×1024 che si ripete tra una stanza e l'altra.
 
 ```
 public/assets/
-  characters/   pow3r · lucy · beppe · enza · nonna · franco · dj · sharon · elfo · vicino
+  characters/   pow3r · lucy · beppe · enza · cristal · gabriel · antonello · andrea · nonna · franco
   objects/      (23 file, nomi nelle tabelle sopra)
   rooms/        (23 file, nomi nelle tabelle sopra) — i pavimenti delle stanze, visti dall'alto
   ui/           logo · retro-carta · sfondo-* · cover-* · evento-* · pavimento-*

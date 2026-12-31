@@ -5,7 +5,7 @@ const BASE = process.env.BASE || 'http://localhost:7860';
 const OUT = process.env.OUT || '/tmp/shots';
 const N = Number(process.env.N || 4);
 const LEVEL = process.env.LEVEL || 'facile';
-const names = ['Giorgio', 'Lucia', 'Beppe', 'Enza', 'Assunta', 'Franco', 'Dj', 'Sharon', 'Gennaro', 'Fuma'];
+const names = ['Giorgio', 'Lucia', 'Beppe', 'Enza', 'Cristal', 'Gabriel', 'Antonello', 'Andrea', 'Assunta', 'Franco'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const tvCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
