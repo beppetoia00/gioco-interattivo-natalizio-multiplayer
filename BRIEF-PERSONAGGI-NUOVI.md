@@ -14,16 +14,16 @@ Formato, uguale agli altri personaggi: **quadrato 1024×1024, sfondo trasparente
 
 ---
 
-### `cristal.png` — Cristal, "Sguardo da Passerella" (allega una sua foto)
+### `cristal.png` — Cristal, "La Cantante" (allega una sua foto)
 
 ```
-Usa la foto allegata come riferimento per i tratti del viso e i capelli, e trasformala in una caricatura 3D simpatica e affettuosa nello stile della serie. Personaggio: "Sguardo da Passerella", top model che non sorride mai e ti giudica in silenzio. Capelli neri lunghissimi e lisci con la riga in mezzo, sopracciglia scure e definite, labbra piene, sguardo serio e penetrante da copertina (lo sguardo ben esagerato). Abito nero elegante da veglione, girocollo nero sottile con un piccolo ciondolo a cuore rosso. Busto, testa grande, mento leggermente abbassato e un sopracciglio alzato. In una mano un grande calice di vino rosso tenuto con eleganza, l'altra mano sotto il mento, qualche coriandolo dorato tra i capelli. Sfondo trasparente, formato quadrato.
+Usa la foto allegata come riferimento per i tratti del viso e i capelli, e trasformala in una caricatura 3D simpatica e affettuosa nello stile della serie. Personaggio: "La Cantante", cantante che non sorride mai e ti giudica in silenzio tra un acuto e l'altro. Capelli neri lunghissimi e lisci con la riga in mezzo, sopracciglia scure e definite, labbra piene, sguardo serio e penetrante da copertina (lo sguardo ben esagerato). Abito nero elegante da veglione, girocollo nero sottile con un piccolo ciondolo a cuore rosso. Busto, testa grande, mento leggermente abbassato e un sopracciglio alzato. In una mano un microfono dorato da palco, nell'altra un grande calice di vino rosso tenuto con eleganza, qualche nota musicale dorata che fluttua intorno, qualche coriandolo dorato tra i capelli. Sfondo trasparente, formato quadrato.
 ```
 
-### `gabriel.png` — Gabriel, "Posa da Copertina" (allega la sua foto)
+### `gabriel.png` — Gabriel, "Il Musicista" (allega la sua foto)
 
 ```
-Usa la foto allegata come riferimento per i tratti del viso, e trasformala in una caricatura 3D simpatica e affettuosa nello stile della serie. Personaggio: "Posa da Copertina", top model sempre in posa da servizio fotografico di moda anche al cenone. Capelli scuri corti e mossi sopra, sfumati ai lati, sopracciglia marcate. Gilet in maglia nero senza maniche con una fantasia geometrica grigia (nessuna scritta leggibile, nessun logo), orologio nero al polso, braccialetto sottile, un grande serpente tatuato sull'avambraccio e altri tatuaggi sulla parte alta del braccio, ben visibili e un po' esagerati. Busto, testa grande, guancia appoggiata sul palmo della mano, sguardo annoiato e intenso da copertina. Sopra la testa una piccola aureola storta fatta di lucine di Natale, coriandoli sulle spalle. Sfondo trasparente, formato quadrato.
+Usa la foto allegata come riferimento per i tratti del viso, e trasformala in una caricatura 3D simpatica e affettuosa nello stile della serie. Personaggio: "Il Musicista", musicista sempre in posa da copertina di album anche al cenone, con accanto il suo strumento (SCRIVI QUI QUALE STRUMENTO SUONA). Capelli scuri corti e mossi sopra, sfumati ai lati, sopracciglia marcate. Gilet in maglia nero senza maniche con una fantasia geometrica grigia (nessuna scritta leggibile, nessun logo), orologio nero al polso, braccialetto sottile, un grande serpente tatuato sull'avambraccio e altri tatuaggi sulla parte alta del braccio, ben visibili e un po' esagerati. Busto, testa grande, guancia appoggiata sul palmo della mano, sguardo annoiato e intenso da copertina. Sopra la testa una piccola aureola storta fatta di lucine di Natale, coriandoli sulle spalle. Sfondo trasparente, formato quadrato.
 ```
 
 ### `antonello.png` — Antonello, "Lo Chef" (allega la sua foto)
