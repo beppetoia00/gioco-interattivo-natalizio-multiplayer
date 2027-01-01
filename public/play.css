@@ -91,6 +91,9 @@ input.code { text-align: center; letter-spacing: .4em; text-transform: uppercase
 /* taccuino */
 .note-row { display: flex; align-items: center; gap: 9px; padding: 7px 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); font-weight: 900; font-size: 15px; cursor: pointer; }
 .note-row .avatar { --s: 30px; border-width: 2px; } .note-row .e { font-size: 22px; width: 30px; text-align: center; }
+.note-row img.th { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; flex: none; }
+.note-row { min-height: 48px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.note-row > * { pointer-events: none; }
 .note-row .nm { flex: 1; min-width: 0; }
 .note-row .st { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: rgba(255, 255, 255, .1); white-space: nowrap; }
 .note-row.no .nm { text-decoration: line-through; opacity: .5; }

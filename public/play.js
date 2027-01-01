@@ -10,7 +10,7 @@ let token = localStorage.getItem('gdm-token');
 if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('gdm-token', token); }
 
 let api; let S = null; let noroom = false; let online = false; let offset = 0;
-let tab = 'azione'; let lastPhaseKey = ''; let wasNeeded = false; let screen = '';
+let tab = 'azione'; let lastPhaseKey = ''; let wasNeeded = false; let screen = ''; let drawnTab = '';
 let F = { who: null, what: null, where: null, accuse: false };
 const J = { name: localStorage.getItem('gdm-name') || '', charId: null, editing: false };
 let notes = {}; let notesKey = '';
@@ -333,10 +333,35 @@ function draw(keepScroll = true) {
   // Non ridisegnare il modulo di ingresso mentre si scrive il nome.
   const typing = document.activeElement && document.activeElement.id === 'name';
   if (name === 'join' && screen === 'join' && typing) return;
+  if (name === 'game' && screen === 'game' && patchGame(next, keepScroll)) return;
   const sc = document.querySelector('.scroll'); const top = sc && keepScroll && name === screen ? sc.scrollTop : 0;
   app.replaceChildren(...[].concat(next));
-  screen = name;
+  screen = name; drawnTab = tab;
   const sc2 = document.querySelector('.scroll'); if (sc2 && top) sc2.scrollTop = top;
+}
+
+/**
+ * Aggiorna la schermata di gioco pezzo per pezzo invece di rifarla da capo.
+ * Taccuino e carte restano fermi se non è cambiato niente: così un tocco non va perso
+ * e la pagina non salta in cima mentre gli altri giocano.
+ */
+function patchGame(next, keepScroll) {
+  const old = [...app.children];
+  if (old.length !== next.length || !old.some((e) => e.id === 'main')) return false;
+  next.forEach((n, i) => {
+    const o = old[i];
+    if (o.id === 'main' && n.id === 'main') {
+      const sameTab = drawnTab === tab;
+      if (sameTab && tab !== 'azione' && o.innerHTML === n.innerHTML) return;
+      const top = o.scrollTop;
+      o.replaceChildren(...[...n.childNodes]);
+      o.scrollTop = keepScroll && sameTab ? top : 0;
+    } else if (o.id === 'cd' && n.id === 'cd') {
+      o.style.visibility = n.style.visibility;
+    } else if (o.outerHTML !== n.outerHTML) o.replaceWith(n);
+  });
+  drawnTab = tab;
+  return true;
 }
 
 function onState(m) {
@@ -346,7 +371,7 @@ function onState(m) {
     const key = `${g.gid}:${g.phaseId}`;
     if (key !== lastPhaseKey) {
       lastPhaseKey = key; F = { who: null, what: null, where: null, accuse: false };
-      const scn = document.querySelector('#main'); if (scn) scn.scrollTop = 0;
+      const scn = document.querySelector('#main'); if (scn && tab === 'azione') scn.scrollTop = 0;
     }
     const need = needed(g);
     if (need && !wasNeeded) { tab = 'azione'; buzz([120, 60, 120]); sfx.play('turn'); }
